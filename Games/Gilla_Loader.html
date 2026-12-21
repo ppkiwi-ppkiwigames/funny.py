@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gilla Redux Loader</title>
+<style>body{margin:0;background:#101116;color:#eee;font:16px system-ui}main{max-width:620px;margin:10vh auto;padding:24px}button,input{font:inherit;padding:12px;border-radius:6px;margin:6px 0}input{box-sizing:border-box;width:100%}button{cursor:pointer;background:#a4f08a;border:0}a{color:#a4f08a}progress{width:100%}small{color:#bbb}</style></head><body><main><h1>Gilla Redux</h1><p id="status">Checking the latest release…</p><progress id="progress" hidden></progress>
+<section id="setup" hidden><p>Enter your deployed Gilla streaming proxy URL. This is saved in this browser.</p><input id="proxy" type="url" placeholder="https://gilla-loader.your-name.workers.dev"><button id="save">Save and load</button></section>
+<button id="retry" hidden>Retry</button><p><a id="download" href="https://github.com/altaltalt717-png/test/releases/latest">Download the standalone game</a></p><small>The game downloads about 758 MB the first time. Multiplayer needs internet. Voice chat is unavailable.</small></main>
+<script>
+(async()=>{
+ const REPO='altaltalt717-png/test',KEY='gilla-redux-proxy-v1';
+ // Put deployed proxy URLs here for a loader that needs no setup. Multiple URLs are tried in order.
+ const MIRRORS=['https://gilla-loader.altaltalt717.workers.dev/'];
+ const status=document.getElementById('status'),progress=document.getElementById('progress');
+ let saved='';try{saved=localStorage.getItem(KEY)||''}catch{}
+ document.getElementById('proxy').value=saved;
+ document.getElementById('save').onclick=()=>{try{const u=new URL(document.getElementById('proxy').value);if(u.protocol!=='https:')throw Error();localStorage.setItem(KEY,u.href);location.reload()}catch{status.textContent='Enter a valid HTTPS proxy URL.'}};
+ document.getElementById('retry').onclick=()=>location.reload();
+ async function cacheOpen(){try{return await caches.open('gilla-redux-release-v1')}catch{return null}}
+ async function launch(blob){
+ const head=await blob.slice(0,4096).text(),tail=await blob.slice(Math.max(0,blob.size-65536)).text();
+ if(!/<!doctype html>/i.test(head)||!tail.includes('createUnityInstance'))throw Error('The server did not return the Gilla game.');
+  // Blob documents cannot resolve relative StreamingAssets URLs. Patch only the
+ // small bootstrap tail, keeping the large embedded data out of JS strings.
+ const tailStart=Math.max(0,blob.size-65536);
+ const fixedTail=tail.replace("streamingAssetsUrl:'StreamingAssets'","streamingAssetsUrl:'https://gilla-loader.altaltalt717.workers.dev/StreamingAssets'");
+ blob=new Blob([blob.slice(0,tailStart),fixedTail],{type:'text/html'});
+ const frame=document.createElement('iframe');frame.title='Gilla Redux';frame.allow='fullscreen; autoplay; pointer-lock';frame.allowFullscreen=true;frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#101116';
+ frame.src=URL.createObjectURL(blob);document.body.replaceChildren(frame);frame.focus();
+}
+ try{
+ const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('GitHub release check failed ('+r.status+').');
+ const release=await r.json(),asset=release.assets.find(a=>/^Gilla[. _-]Redux.*\.html$/i.test(a.name));if(!asset)throw Error('No Gilla HTML file in the latest release.');
+ document.getElementById('download').href=asset.browser_download_url;
+ const cache=await cacheOpen(),cacheKey='https://gilla-redux.invalid/assets/'+asset.id;
+ const cached=await cache?.match(cacheKey);if(cached){status.textContent='Starting cached '+release.tag_name+'…';await launch(await cached.blob());return}
+ const mirrors=[...new Set([...MIRRORS,saved].filter(Boolean))];if(!mirrors.length){status.textContent='Latest release: '+release.tag_name+'. Configure a streaming proxy to play here, or download the standalone file.';document.getElementById('setup').hidden=false;return}
+ let failure;
+ for(const mirror of mirrors){try{
+ const u=new URL(mirror);u.searchParams.set('asset',asset.id);u.searchParams.set('tag',release.tag_name);u.searchParams.set('name',asset.name);u.searchParams.set('attempt',Date.now());status.textContent='Downloading '+release.tag_name+'…';progress.hidden=false;progress.max=asset.size;progress.value=0;
+ const response=await fetch(u,{signal:AbortSignal.timeout(900000)});if(!response.ok){const detail=(await response.text()).slice(0,220).replace(/<[^>]*>/g,' ');throw Error('Mirror returned '+response.status+': '+detail)}
+ const reader=response.body.getReader(),chunks=[];let bytes=0;
+ while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);bytes+=value.length;progress.value=bytes;status.textContent='Downloading '+Math.round(bytes/1048576)+' / '+Math.round(asset.size/1048576)+' MB…'}
+ if(bytes!==asset.size)throw Error('Download was incomplete.');
+ const blob=new Blob(chunks,{type:'text/html'});chunks.length=0;
+ if(cache)try{await cache.put(cacheKey,new Response(blob));for(const old of await cache.keys())if(old.url!==cacheKey)await cache.delete(old)}catch{}
+ status.textContent='Starting Gilla Redux…';await launch(blob);return;
+ }catch(e){failure=e}}
+ throw failure||Error('No working mirror.');
+ }catch(e){status.textContent='Gilla could not load: '+e.message;document.getElementById('retry').hidden=false;document.getElementById('setup').hidden=false}
+})();
+</script></body></html>
+
+
+
+

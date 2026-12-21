@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ios 1.0</title>
+
+<style>
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #1d1d1f;
+  background: #f5f5f3;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 250px; }
+button, input { font: inherit; }
+button, summary, .import-control { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+
+.experience {
+  display: grid;
+  min-height: calc(100svh - 24px);
+  place-items: center;
+  padding: 16px 16px 4px;
+  background: #f5f5f3;
+}
+.device-stage { display: flex; justify-content: center; }
+.phone {
+  position: relative;
+  isolation: isolate;
+  width: min(380px, calc(100vw - 32px), calc((100svh - 44px) * 380 / 716));
+  aspect-ratio: 380 / 716;
+  border-radius: 13.6% / 7.2%;
+  filter: drop-shadow(0 24px 28px #0000001c) drop-shadow(0 4px 7px #00000024);
+}
+.phone-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #717473 0%, #edf0ee 1.5%, #b2b5b2 2.8%, #fff 4%, #929591 5.4%, #daddd8 17%, #f8faf6 40%, #a6a8a3 73%, #fafbf8 93%, #5c605f 96.1%, #eeefed 97.8%, #6d7270 100%);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 2px #555b58, 0 0 0 1px #777b7660;
+}
+.phone-rim::after {
+  content: "";
+  position: absolute;
+  inset: .8% 1.5%;
+  border: 1px solid #161b1b;
+  border-radius: 12.5% / 6.9%;
+  box-shadow: 0 0 0 1px #ffffff40;
+}
+.phone-glass {
+  position: absolute;
+  inset: 1.2% 2.5%;
+  border-radius: 11.7% / 6.35%;
+  background: linear-gradient(116deg, #181b1e 0%, #080a0c 42%, #060709 70%, #101215 100%);
+  box-shadow: inset 0 1px 1px #74797b88, inset 1px 0 2px #ffffff12, inset 0 -1px 1px #787c7840;
+}
+.phone-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(112deg, #ffffff08, transparent 45%);
+}
+.earpiece {
+  position: absolute;
+  top: 7.1%;
+  left: 39.5%;
+  width: 21%;
+  height: 1.45%;
+  border-radius: 12px;
+  border: 2px solid #060709;
+  background: repeating-linear-gradient(0deg, transparent 0 1px, #111417 1px 2px), repeating-linear-gradient(90deg, #373a3d 0 1px, #15171a 1px 3px);
+  box-shadow: 0 1px 1px #656b7160, 0 -1px 1px #000;
+}
+.display-recess {
+  position: absolute;
+  left: 7.89474%;
+  top: 14.6648%;
+  width: 84.21053%;
+  height: 67.03911%;
+  background: #000;
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #202226, 0 1px 1px 3px #0008;
+}
+#screen { display: block; width: 100%; height: 100%; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+.boot-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 36px;
+  padding: 24px;
+  background: #000;
+  color: #a8a8ad;
+  font-size: 11px;
+  letter-spacing: .01em;
+  text-align: center;
+  pointer-events: none;
+}
+.boot-logo { display: block; width: 22%; max-width: 64px; height: auto; flex: 0 0 auto; fill: #c4c4c6; }
+.boot-meter { width: 46%; max-width: 128px; flex: 0 0 auto; }
+.boot-progress { height: 5px; overflow: hidden; border-radius: 4px; background: #333335; }
+.boot-progress span { display: block; width: 100%; height: 100%; border-radius: inherit; background: #c4c4c6; transform: scaleX(0); transform-origin: left; transition: transform 180ms ease-out; }
+#boot-percent { display: block; margin-top: 10px; font-variant-numeric: tabular-nums; }
+#boot-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.boot-loader[data-state="error"] { gap: 12px; color: #d0d0d4; line-height: 1.5; }
+.boot-loader[data-state="error"] .boot-logo { display: none; }
+.boot-loader[data-state="error"] .boot-meter { display: none; }
+.boot-loader[data-state="error"] #boot-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
+.boot-recovery { display: none; }
+.boot-loader[data-state="error"] .boot-recovery { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
+.boot-recovery .text-button { min-height: 44px; color: #d0d0d4; }
+.boot-recovery .text-button:enabled:hover { color: #fff; background: #ffffff18; }
+.physical { position: absolute; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.physical:focus-visible { outline: 2px solid #5186c0; outline-offset: 5px; }
+.physical.home {
+  left: 41.05%;
+  top: 86.03%;
+  width: 17.9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 100%, #262a30, #080a0d 73%);
+  box-shadow: inset 0 1px 2px #000, inset 0 -1px 1px #777c7d80, 0 0 0 1px #050607;
+  display: grid;
+  place-items: center;
+}
+.home-symbol { display: block; width: 32%; aspect-ratio: 1; border: 1.5px solid #bbbfc3; border-radius: 23%; box-shadow: 0 0 1px #ffffff60; opacity: .85; }
+.home:enabled:active, .home.pressed { background: radial-gradient(ellipse at 50% 100%, #16191d, #06080b 73%); box-shadow: inset 0 2px 5px #000, inset 0 -1px 1px #777c7d50; }
+.home:enabled:active .home-symbol, .home.pressed .home-symbol { transform: scale(.96); opacity: .65; }
+.physical.power { right: 14%; top: -2.5%; width: 18%; height: 4%; }
+.metal { position: absolute; display: block; border: 1px solid #555b58; background: linear-gradient(90deg, #6e7370, #f2f3ed 38%, #a3aaa4 65%, #484f4b); box-shadow: inset 0 0 1px #fff; z-index: -1; }
+.power .metal { left: 0; right: 0; bottom: 22%; height: 23%; border-radius: 3px 3px 1px 1px; background: linear-gradient(0deg, #535957, #e4e7df 75%, #a0a7a0); }
+.power:enabled:active .metal, .power.pressed .metal { transform: translateY(1px); }
+.physical.ringer { left: -5%; top: 11.4%; width: 8%; height: 6.7%; }
+.ringer .metal { right: 28%; top: 19%; width: 18%; height: 62%; border-radius: 3px 0 0 3px; }
+.ringer[aria-pressed="true"] .metal { background: linear-gradient(90deg, #7a7771, #e19340 44%, #f8a44a 66%, #5e615a); transform: translateY(2px); }
+.physical.volume { left: -5%; width: 8%; height: 6.8%; }
+.volume-up { top: 20%; }
+.volume-down { top: 26.8%; }
+.volume .metal { right: 28%; top: 0; width: 18%; height: 100%; }
+.volume-up .metal { border-radius: 3px 0 0 0; border-bottom: 0; }
+.volume-down .metal { border-radius: 0 0 0 3px; border-top: 1px solid #666a65; }
+.volume:enabled:active .metal, .volume.pressed .metal { transform: translateX(1px); }
+
+.companion { width: min(100%, 400px); margin: 0 auto; text-align: center; }
+.loading-state { min-height: 35px; margin-bottom: 8px; }
+#status { margin: 0; color: #77736c; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.session-controls { display: flex; justify-content: center; align-items: center; gap: 3px; flex-wrap: wrap; }
+.text-button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 9px; border: none; border-radius: 6px; background: transparent; font-size: 11px; color: #68665f; cursor: pointer; transition: background 120ms, color 120ms; }
+.text-button:enabled:hover, .import-control:has(input:enabled):hover { background: #dedbd34d; color: #282825; }
+.text-button:disabled, .import-control:has(input:disabled) { color: #aaa69f; cursor: default; }
+.text-button:focus-visible, .import-control:focus-within, summary:focus-visible { outline: 2px solid #5186c0; outline-offset: 2px; }
+.import-control { overflow: hidden; }
+#import { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#import:disabled { cursor: default; }
+.control-divider { width: 1px; height: 12px; margin: 0 4px; background: #d7d3cc; }
+.help-panel { margin: 10px auto 0; border-top: 1px solid #d9d5ce88; text-align: left; }
+summary { cursor: pointer; font-size: 11px; color: #858078; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.help-panel > summary { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 0 9px; }
+.help-panel > summary span { font-size: 15px; font-weight: 300; line-height: 1; }
+.help-panel[open] > summary span { transform: rotate(45deg); }
+.help-content { padding: 0 9px 10px; font-size: 12px; line-height: 1.7; color: #76716a; }
+.help-content p { margin: 12px 0; }
+.shortcuts { margin: 15px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 15px; }
+.shortcuts > div { display: flex; align-items: center; gap: 8px; }
+.shortcuts dt { min-width: 68px; font-size: 10px; }
+.shortcuts dd { margin: 0; font-size: 11px; }
+kbd { display: inline-block; padding: 0 4px; min-width: 18px; border: 1px solid #d7d2c9; border-radius: 3px; text-align: center; font: inherit; background: #ffffff55; }
+.capability-note { color: #8c8274; }
+.developer-panel { padding-top: 10px; border-top: 1px solid #d9d5ce88; }
+.developer-panel summary::before { content: "+ "; }
+.developer-panel[open] summary::before { content: "− "; }
+#diagnostics { max-height: 240px; margin: 12px 0 0; padding: 12px; overflow: auto; border-radius: 6px; background: #e8e5df; color: #66635d; font: 10px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.colophon { margin: 10px 0 0; color: #aaa49b; font-size: 9px; letter-spacing: .035em; }
+.colophon span { margin: 0 5px; }
+.site-footer { height: 24px; padding-bottom: 4px; text-align: center; color: #aaa49b; font-size: 11px; line-height: 20px; letter-spacing: .02em; }
+.site-footer a { color: #858078; text-decoration: none; }
+.site-footer a:hover { color: #282825; text-decoration: underline; }
+.site-footer a:focus-visible { outline: 2px solid #5186c0; outline-offset: 2px; border-radius: 2px; }
+
+@media (max-width: 420px) {
+  .experience { padding: 12px 12px 4px; }
+  .phone { width: min(380px, calc(100vw - 24px), calc((100svh - 40px) * 380 / 716)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+
+/* Screen-only layout: no phone shell, just the display and Home button. */
+.experience { min-height: 100svh; padding: 8px; }
+.phone-rim, .phone-glass, .earpiece, .physical:not(.home) { display: none; }
+.phone { --home: clamp(48px, 8svh, 76px); --w: min(calc(100vw - 16px), calc((100svh - 28px - var(--home)) * 2 / 3));
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: var(--w); aspect-ratio: auto; border-radius: 0; filter: none; }
+.display-recess { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 2 / 3; }
+.physical.home { position: relative; left: auto; top: auto; flex: none; width: var(--home); height: var(--home); }
+@media (max-width: 420px) { .phone { width: var(--w); } }
+#reboot { position: absolute; left: 0; bottom: calc(var(--home) - 30px); height: 30px; padding: 0 16px; background: #000; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 13px; cursor: pointer; }
+/* Black page */
+:root { color-scheme: dark; background: #000; color: #eee; }
+.experience { background: #000; }
+.display-recess { box-shadow: 0 0 0 1px #222; }
+.physical.home { box-shadow: 0 0 0 1px #555, inset 0 -1px 1px #777c7d80; }
+.site-footer, .site-footer a { color: #555; }
+.site-footer a:hover { color: #aaa; }
+/* Loading details */
+#asset-list { position: absolute; top: 10px; right: 10px; margin: 0; padding: 0; list-style: none; text-align: right; white-space: pre; font: clamp(9px, 1.4svh, 12px)/1.7 ui-monospace, Consolas, monospace; color: #999; }
+#asset-list li[data-state="done"], #asset-list li[data-state="cached"] { color: #6c9; }
+#boot-total { margin: -20px 0 0; font-size: 14px; color: #ddd; font-variant-numeric: tabular-nums; }
+
+</style>
+</head>
+<body>
+  <main class="experience">
+    <section class="device-stage" aria-label="Original iPhone emulator">
+      <div class="phone">
+        <div class="phone-rim" aria-hidden="true"></div>
+        <div class="phone-glass" aria-hidden="true"></div>
+        <div class="earpiece" aria-hidden="true"></div>
+        <button class="physical power" data-button="0" aria-label="Sleep or wake iPhone" title="Sleep / wake (P)" disabled>
+          <span class="metal" aria-hidden="true"></span>
+        </button>
+        <button class="physical ringer" data-button="4" data-toggle aria-pressed="false" aria-label="Silent mode" title="Toggle silent mode (M)" disabled>
+          <span class="metal" aria-hidden="true"></span>
+        </button>
+        <button class="physical volume volume-up" data-button="2" aria-label="Volume up" title="Volume up (+)" disabled>
+          <span class="metal" aria-hidden="true"></span>
+        </button>
+        <button class="physical volume volume-down" data-button="3" aria-label="Volume down" title="Volume down (−)" disabled>
+          <span class="metal" aria-hidden="true"></span>
+        </button>
+        <div class="display-recess">
+          <canvas id="screen" width="320" height="480" aria-label="iPhone display. Tap and drag to interact with the original apps.">
+            This emulator needs a browser with canvas and WebAssembly support.
+          </canvas>
+          <div id="boot-loader" class="boot-loader" role="status" aria-live="polite">
+            <svg class="boot-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+            <div class="boot-meter">
+              <div id="progress" class="boot-progress" role="progressbar" aria-label="Loading iPhone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Downloading iPhone OS…"><span aria-hidden="true"></span></div>
+              <span id="boot-percent" aria-hidden="true">0%</span>
+            </div>
+            <span id="boot-label">Downloading iPhone OS…</span>
+            <p id="boot-total"></p>
+            <ul id="asset-list" aria-label="Loading assets"></ul>
+            <div class="boot-recovery">
+              <button id="retry" class="text-button" hidden disabled>Try again</button>
+              <button id="recover" class="text-button" hidden disabled>Restore previous save</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="reboot">Reboot</button>
+        <button class="physical home" data-button="1" aria-label="Home" title="Home (Escape or H)" disabled>
+          <span class="home-symbol" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="companion" aria-label="Emulator controls" hidden>
+      <div class="loading-state">
+        <p id="status" role="status" aria-live="polite">Preparing your iPhone…</p>
+      </div>
+      <div id="controls" class="session-controls" aria-label="Saved phone controls">
+        <button id="pause" class="text-button" disabled>Pause</button>
+        <span class="control-divider" aria-hidden="true"></span>
+        <button id="save" class="text-button" disabled>Save</button>
+        <button id="export" class="text-button" disabled>Export</button>
+        <label class="text-button import-control" for="import">
+          Import
+          <input id="import" type="file" accept=".snap,.gz,.iphone,application/octet-stream,application/gzip" aria-label="Import a saved iPhone" disabled>
+        </label>
+        <button id="reset" class="text-button" disabled>Reset</button>
+      </div>
+      <details id="help" class="help-panel">
+        <summary>Getting around <span aria-hidden="true">+</span></summary>
+        <div class="help-content">
+          <p>Slide to unlock when you open your iPhone. Tap the screen to open an app. Drag to scroll, and use the round Home button to return. The buttons along the edge control sleep, volume, and silent mode.</p>
+          <dl class="shortcuts">
+            <div><dt><kbd>Esc</kbd> / <kbd>H</kbd></dt><dd>Home</dd></div>
+            <div><dt><kbd>P</kbd></dt><dd>Sleep / wake</dd></div>
+            <div><dt><kbd>+</kbd> / <kbd>−</kbd></dt><dd>Volume</dd></div>
+            <div><dt><kbd>M</kbd></dt><dd>Silent mode</dd></div>
+          </dl>
+          <p>Save keeps a checkpoint in this browser. Export downloads a backup; Import restores one. Reset starts again from the supplied phone state.</p>
+          <p>The current starting phone fixes the long pause when returning Home and has about 6 MB of free storage. Existing saved phones keep their old configuration. Export a backup before Reset to try the updated starting phone.</p>
+          <p class="capability-note">This is genuine iPhone OS 1.0 running in an emulator. Hardware and app support are still being developed. Internet access, cellular service, and Camera are not yet available. Sound starts after your first tap or key press.</p>
+          <details class="developer-panel">
+            <summary>Diagnostics</summary>
+            <pre id="diagnostics" tabindex="0" aria-label="Emulator diagnostics">Waiting for the emulator…</pre>
+          </details>
+        </div>
+      </details>
+      <p class="colophon">Genuine iPhone OS 1.0 <span aria-hidden="true">·</span> Emulated in WebAssembly</p>
+    </section>
+  </main>
+  <script type="module">
+const track=()=>{}; // upstream analytics removed
+const emuWorkerURL=URL.createObjectURL(new Blob(["\nconst SIZES={\"dist/emu.wasm\": 255172, \"jit/seed.wasm\": 12341313, \"jit/regions.json\": 74901, \"jit/abi.json\": 364};\nconst note=(name,values)=>postMessage({type:'asset',name,...values});\nfor (const [path,size] of Object.entries(SIZES)) note(path.split('/').pop(),{loaded:0,size});\nfunction counted(res,name){\n  const reader=res.body.getReader(); let loaded=0,last=0;\n  return new ReadableStream({\n    async pull(c){\n      try {\n        const {done,value}=await reader.read();\n        if(done){ note(name,{loaded,state:'done'}); c.close(); return; }\n        loaded+=value.byteLength;\n        if(performance.now()-last>100){ last=performance.now(); note(name,{loaded}); }\n        c.enqueue(value);\n      } catch(e) { note(name,{loaded,state:'skipped'}); c.error(e); }\n    },\n    cancel(reason){ return reader.cancel(reason); }\n  });\n}\nconst RAW=\"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/\", CDN=\"https://cdn.jsdelivr.net/gh/kelindi/iphone-1-emulator@9384297e51906dad12594eb7b4b92be5a439d1b5/web/\";\nconst MANIFEST={\"kernel\": \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/kernel_1A543a.macho\", \"devicetree\": \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/devicetree_m68ap.bin\", \"rootfs\": [\"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/rootfs_1A543a_act.img.gz.part0\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/rootfs_1A543a_act.img.gz.part1\"], \"snapshot\": [\"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/home_1A543a.snap.gz.part0\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/home_1A543a.snap.gz.part1\"], \"assetSha256\": {\"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/kernel_1A543a.macho\": \"42e9f3c18d4a4d5c956acdcded0c3f8f247fe3e7fc96d14cfa3aedcd77c292c9\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/devicetree_m68ap.bin\": \"94cbef8175df0d84afbbd3885f7fe7267b9e6f4ba3b80f8d83328800cff93e10\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/rootfs_1A543a_act.img.gz.part0\": \"59a755eec434d82b5cdec90a4eb332c142c09a2dd71d43918f66c86ea9d49cfd\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/rootfs_1A543a_act.img.gz.part1\": \"e4dcd96fd78453c6982f738a8afce459a1171de62ad4143ea9ee0c07cfca8c2f\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/home_1A543a.snap.gz.part0\": \"4909d8a11bd3c9075cd94e68245423f107cd9ba104b000af9e48694ea2157a2e\", \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/home_1A543a.snap.gz.part1\": \"177a9a0c521a1f4f926a9aa683c49189f9cd327e1de869060fa7501bed9095b6\"}, \"assetBytes\": {\"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/kernel_1A543a.macho\": 5888896, \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/devicetree_m68ap.bin\": 36864, \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/rootfs_1A543a_act.img.gz.part0\": 40606822, \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/rootfs_1A543a_act.img.gz.part1\": 40606821, \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/home_1A543a.snap.gz.part0\": 50201156, \"https://raw.githubusercontent.com/kelindi/iphone-1-emulator/9384297e51906dad12594eb7b4b92be5a439d1b5/web/firmware/home_1A543a.snap.gz.part1\": 50201155}};\nconst realFetch=self.fetch.bind(self);\nself.fetch=(input,opts)=>{\n  if(input==='manifest.json') return Promise.resolve(new Response(JSON.stringify(MANIFEST)));\n  if(typeof input==='string' && input.startsWith('jit/'))\n    return asset(input,input.endsWith('.wasm')?'application/wasm':'application/json',opts);\n  return realFetch(input,opts);\n};\n\nconst PROXY='https://gh.sixyin.com/';\nconst HASHES={\"dist/emu.wasm\": \"6c168674625059f974a11ef808bcf06185ddbb11a1ce553f9bd22f3bc29d52c6\", \"jit/seed.wasm\": \"d9c661556ab17bb8433ed9b0c3ecfd52e2fcafe58221b4cb84a920e4976b3881\", \"jit/regions.json\": \"c9d097ee798b3536e98fffe2f11b6aa408567ecc3e0a88e9250726f0eb640da9\", \"jit/abi.json\": \"78842488106b0f8912201561e4dbebcd0e61a8beaa1976f8785cfa82247ea698\"};\nconst toHex=b=>[...b].map(n=>n.toString(16).padStart(2,'0')).join('');\n// Give up on a host that sends no response within 20 seconds.\nasync function get(url,opts={}){\n  const c=new AbortController(), t=setTimeout(()=>c.abort(),20000);\n  opts.signal?.addEventListener('abort',()=>c.abort());\n  if(opts.signal?.aborted) c.abort();\n  try { const res=await realFetch(url,{...opts,signal:c.signal}); if(!res.ok) throw new Error(url.split('/').pop()+': HTTP '+res.status); return res; }\n  finally { clearTimeout(t); }\n}\n// Code assets: jsDelivr, then GitHub raw, then the proxy. Each copy must match its build-time hash.\nasync function asset(path,type,opts={}){\n  let last; const name=path.split('/').pop();\n  for (const url of [CDN+path,RAW+path,PROXY+RAW+path]) {\n    try {\n      const buffer=await new Response(counted(await get(url,opts),name)).arrayBuffer();\n      if(toHex(await sha256(buffer))!==HASHES[path]) throw new Error(name+': integrity check failed');\n      return new Response(buffer,{headers:{'Content-Type':type}});\n    } catch(e) { last=e; if(opts.signal?.aborted) break; }\n  }\n  throw last;\n}\n\nvar createEmu=(()=>{var _scriptName=globalThis.document?.currentScript?.src;return async function(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIRONMENT_IS_WEB=!!globalThis.window;var ENVIRONMENT_IS_WORKER=!!globalThis.WorkerGlobalScope;var ENVIRONMENT_IS_NODE=globalThis.process?.versions?.node&&globalThis.process?.type!=\"renderer\";var arguments_=[];var thisProgram=\"./this.program\";var quit_=(status,toThrow)=>{throw toThrow};if(typeof __filename!=\"undefined\"){_scriptName=__filename}else if(ENVIRONMENT_IS_WORKER){_scriptName=self.location.href}var scriptDirectory=\"\";function locateFile(path){if(Module[\"locateFile\"]){return Module[\"locateFile\"](path,scriptDirectory)}return scriptDirectory+path}var readAsync,readBinary;if(ENVIRONMENT_IS_NODE){var fs=require(\"fs\");scriptDirectory=__dirname+\"/\";readBinary=filename=>{filename=isFileURI(filename)?new URL(filename):filename;var ret=fs.readFileSync(filename);return ret};readAsync=async(filename,binary=true)=>{filename=isFileURI(filename)?new URL(filename):filename;var ret=fs.readFileSync(filename,binary?undefined:\"utf8\");return ret};if(process.argv.length>1){thisProgram=process.argv[1].replace(/\\\\/g,\"/\")}arguments_=process.argv.slice(2);quit_=(status,toThrow)=>{process.exitCode=status;throw toThrow}}else if(ENVIRONMENT_IS_WEB||ENVIRONMENT_IS_WORKER){try{scriptDirectory=new URL(\".\",_scriptName).href}catch{}{if(ENVIRONMENT_IS_WORKER){readBinary=url=>{var xhr=new XMLHttpRequest;xhr.open(\"GET\",url,false);xhr.responseType=\"arraybuffer\";xhr.send(null);return new Uint8Array(xhr.response)}}readAsync=async url=>{if(isFileURI(url)){return new Promise((resolve,reject)=>{var xhr=new XMLHttpRequest;xhr.open(\"GET\",url,true);xhr.responseType=\"arraybuffer\";xhr.onload=()=>{if(xhr.status==200||xhr.status==0&&xhr.response){resolve(xhr.response);return}reject(xhr.status)};xhr.onerror=reject;xhr.send(null)})}var response=await fetch(url,{credentials:\"same-origin\"});if(response.ok){return response.arrayBuffer()}throw new Error(response.status+\" : \"+response.url)}}}else{}var out=console.log.bind(console);var err=console.error.bind(console);var wasmBinary;var ABORT=false;var isFileURI=filename=>filename.startsWith(\"file://\");var readyPromiseResolve,readyPromiseReject;var HEAP8,HEAPU8,HEAP16,HEAPU16,HEAP32,HEAPU32,HEAPF32,HEAPF64;var HEAP64,HEAPU64;var runtimeInitialized=false;function updateMemoryViews(){var b=wasmMemory.buffer;HEAP8=new Int8Array(b);HEAP16=new Int16Array(b);Module[\"HEAPU8\"]=HEAPU8=new Uint8Array(b);HEAPU16=new Uint16Array(b);HEAP32=new Int32Array(b);Module[\"HEAPU32\"]=HEAPU32=new Uint32Array(b);HEAPF32=new Float32Array(b);HEAPF64=new Float64Array(b);HEAP64=new BigInt64Array(b);HEAPU64=new BigUint64Array(b)}function preRun(){if(Module[\"preRun\"]){if(typeof Module[\"preRun\"]==\"function\")Module[\"preRun\"]=[Module[\"preRun\"]];while(Module[\"preRun\"].length){addOnPreRun(Module[\"preRun\"].shift())}}callRuntimeCallbacks(onPreRuns)}function initRuntime(){runtimeInitialized=true;wasmExports[\"j\"]()}function postRun(){if(Module[\"postRun\"]){if(typeof Module[\"postRun\"]==\"function\")Module[\"postRun\"]=[Module[\"postRun\"]];while(Module[\"postRun\"].length){addOnPostRun(Module[\"postRun\"].shift())}}callRuntimeCallbacks(onPostRuns)}function abort(what){Module[\"onAbort\"]?.(what);what=\"Aborted(\"+what+\")\";err(what);ABORT=true;what+=\". Build with -sASSERTIONS for more info.\";var e=new WebAssembly.RuntimeError(what);readyPromiseReject?.(e);throw e}var wasmBinaryFile;function findWasmBinary(){return locateFile(\"emu.wasm\")}function getBinarySync(file){if(file==wasmBinaryFile&&wasmBinary){return new Uint8Array(wasmBinary)}if(readBinary){return readBinary(file)}throw\"both async and sync fetching of the wasm failed\"}async function getWasmBinary(binaryFile){if(!wasmBinary){try{var response=await readAsync(binaryFile);return new Uint8Array(response)}catch{}}return getBinarySync(binaryFile)}async function instantiateArrayBuffer(binaryFile,imports){try{var binary=await getWasmBinary(binaryFile);var instance=await WebAssembly.instantiate(binary,imports);return instance}catch(reason){err(`failed to asynchronously prepare wasm: ${reason}`);abort(reason)}}async function instantiateAsync(binary,binaryFile,imports){if(!binary&&!isFileURI(binaryFile)&&!ENVIRONMENT_IS_NODE){try{var response=fetch(binaryFile,{credentials:\"same-origin\"});var instantiationResult=await WebAssembly.instantiateStreaming(response,imports);return instantiationResult}catch(reason){err(`wasm streaming compile failed: ${reason}`);err(\"falling back to ArrayBuffer instantiation\")}}return instantiateArrayBuffer(binaryFile,imports)}function getWasmImports(){return{a:wasmImports}}async function createWasm(){function receiveInstance(instance,module){wasmExports=instance.exports;assignWasmExports(wasmExports);updateMemoryViews();return wasmExports}function receiveInstantiationResult(result){return receiveInstance(result[\"instance\"])}var info=getWasmImports();if(Module[\"instantiateWasm\"]){return new Promise((resolve,reject)=>{Module[\"instantiateWasm\"](info,(inst,mod)=>{resolve(receiveInstance(inst,mod))})})}wasmBinaryFile??=findWasmBinary();var result=await instantiateAsync(wasmBinary,wasmBinaryFile,info);var exports=receiveInstantiationResult(result);return exports}class ExitStatus{name=\"ExitStatus\";constructor(status){this.message=`Program terminated with exit(${status})`;this.status=status}}var callRuntimeCallbacks=callbacks=>{while(callbacks.length>0){callbacks.shift()(Module)}};var onPostRuns=[];var addOnPostRun=cb=>onPostRuns.push(cb);var onPreRuns=[];var addOnPreRun=cb=>onPreRuns.push(cb);var noExitRuntime=true;var stackRestore=val=>__emscripten_stack_restore(val);var stackSave=()=>_emscripten_stack_get_current();var _emscripten_get_now=()=>performance.now();var getHeapMax=()=>2147483648;var alignMemory=(size,alignment)=>Math.ceil(size/alignment)*alignment;var growMemory=size=>{var oldHeapSize=wasmMemory.buffer.byteLength;var pages=(size-oldHeapSize+65535)/65536|0;try{wasmMemory.grow(pages);updateMemoryViews();return 1}catch(e){}};var _emscripten_resize_heap=requestedSize=>{var oldSize=HEAPU8.length;requestedSize>>>=0;var maxHeapSize=getHeapMax();if(requestedSize>maxHeapSize){return false}for(var cutDown=1;cutDown<=4;cutDown*=2){var overGrownHeapSize=oldSize*(1+.2/cutDown);overGrownHeapSize=Math.min(overGrownHeapSize,requestedSize+100663296);var newSize=Math.min(maxHeapSize,alignMemory(Math.max(requestedSize,overGrownHeapSize),65536));var replacement=growMemory(newSize);if(replacement){return true}}return false};var ENV={};var getExecutableName=()=>thisProgram||\"./this.program\";var getEnvStrings=()=>{if(!getEnvStrings.strings){var lang=(typeof navigator==\"object\"&&navigator.language||\"C\").replace(\"-\",\"_\")+\".UTF-8\";var env={USER:\"web_user\",LOGNAME:\"web_user\",PATH:\"/\",PWD:\"/\",HOME:\"/home/web_user\",LANG:lang,_:getExecutableName()};for(var x in ENV){if(ENV[x]===undefined)delete env[x];else env[x]=ENV[x]}var strings=[];for(var x in env){strings.push(`${x}=${env[x]}`)}getEnvStrings.strings=strings}return getEnvStrings.strings};var stringToUTF8Array=(str,heap,outIdx,maxBytesToWrite)=>{if(!(maxBytesToWrite>0))return 0;var startIdx=outIdx;var endIdx=outIdx+maxBytesToWrite-1;for(var i=0;i<str.length;++i){var u=str.codePointAt(i);if(u<=127){if(outIdx>=endIdx)break;heap[outIdx++]=u}else if(u<=2047){if(outIdx+1>=endIdx)break;heap[outIdx++]=192|u>>6;heap[outIdx++]=128|u&63}else if(u<=65535){if(outIdx+2>=endIdx)break;heap[outIdx++]=224|u>>12;heap[outIdx++]=128|u>>6&63;heap[outIdx++]=128|u&63}else{if(outIdx+3>=endIdx)break;heap[outIdx++]=240|u>>18;heap[outIdx++]=128|u>>12&63;heap[outIdx++]=128|u>>6&63;heap[outIdx++]=128|u&63;i++}}heap[outIdx]=0;return outIdx-startIdx};var stringToUTF8=(str,outPtr,maxBytesToWrite)=>stringToUTF8Array(str,HEAPU8,outPtr,maxBytesToWrite);var _environ_get=(__environ,environ_buf)=>{var bufSize=0;var envp=0;for(var string of getEnvStrings()){var ptr=environ_buf+bufSize;HEAPU32[__environ+envp>>2]=ptr;bufSize+=stringToUTF8(string,ptr,Infinity)+1;envp+=4}return 0};var lengthBytesUTF8=str=>{var len=0;for(var i=0;i<str.length;++i){var c=str.charCodeAt(i);if(c<=127){len++}else if(c<=2047){len+=2}else if(c>=55296&&c<=57343){len+=4;++i}else{len+=3}}return len};var _environ_sizes_get=(penviron_count,penviron_buf_size)=>{var strings=getEnvStrings();HEAPU32[penviron_count>>2]=strings.length;var bufSize=0;for(var string of strings){bufSize+=lengthBytesUTF8(string)+1}HEAPU32[penviron_buf_size>>2]=bufSize;return 0};var _fd_close=fd=>52;var INT53_MAX=9007199254740992;var INT53_MIN=-9007199254740992;var bigintToI53Checked=num=>num<INT53_MIN||num>INT53_MAX?NaN:Number(num);function _fd_seek(fd,offset,whence,newOffset){offset=bigintToI53Checked(offset);return 70}var printCharBuffers=[null,[],[]];var UTF8Decoder=globalThis.TextDecoder&&new TextDecoder;var findStringEnd=(heapOrArray,idx,maxBytesToRead,ignoreNul)=>{var maxIdx=idx+maxBytesToRead;if(ignoreNul)return maxIdx;while(heapOrArray[idx]&&!(idx>=maxIdx))++idx;return idx};var UTF8ArrayToString=(heapOrArray,idx=0,maxBytesToRead,ignoreNul)=>{var endPtr=findStringEnd(heapOrArray,idx,maxBytesToRead,ignoreNul);if(endPtr-idx>16&&heapOrArray.buffer&&UTF8Decoder){return UTF8Decoder.decode(heapOrArray.subarray(idx,endPtr))}var str=\"\";while(idx<endPtr){var u0=heapOrArray[idx++];if(!(u0&128)){str+=String.fromCharCode(u0);continue}var u1=heapOrArray[idx++]&63;if((u0&224)==192){str+=String.fromCharCode((u0&31)<<6|u1);continue}var u2=heapOrArray[idx++]&63;if((u0&240)==224){u0=(u0&15)<<12|u1<<6|u2}else{u0=(u0&7)<<18|u1<<12|u2<<6|heapOrArray[idx++]&63}if(u0<65536){str+=String.fromCharCode(u0)}else{var ch=u0-65536;str+=String.fromCharCode(55296|ch>>10,56320|ch&1023)}}return str};var printChar=(stream,curr)=>{var buffer=printCharBuffers[stream];if(curr===0||curr===10){(stream===1?out:err)(UTF8ArrayToString(buffer));buffer.length=0}else{buffer.push(curr)}};var UTF8ToString=(ptr,maxBytesToRead,ignoreNul)=>ptr?UTF8ArrayToString(HEAPU8,ptr,maxBytesToRead,ignoreNul):\"\";var _fd_write=(fd,iov,iovcnt,pnum)=>{var num=0;for(var i=0;i<iovcnt;i++){var ptr=HEAPU32[iov>>2];var len=HEAPU32[iov+4>>2];iov+=8;for(var j=0;j<len;j++){printChar(fd,HEAPU8[ptr+j])}num+=len}HEAPU32[pnum>>2]=num;return 0};var getCFunc=ident=>{var func=Module[\"_\"+ident];return func};var writeArrayToMemory=(array,buffer)=>{HEAP8.set(array,buffer)};var stackAlloc=sz=>__emscripten_stack_alloc(sz);var stringToUTF8OnStack=str=>{var size=lengthBytesUTF8(str)+1;var ret=stackAlloc(size);stringToUTF8(str,ret,size);return ret};var ccall=(ident,returnType,argTypes,args,opts)=>{var toC={string:str=>{var ret=0;if(str!==null&&str!==undefined&&str!==0){ret=stringToUTF8OnStack(str)}return ret},array:arr=>{var ret=stackAlloc(arr.length);writeArrayToMemory(arr,ret);return ret}};function convertReturnValue(ret){if(returnType===\"string\"){return UTF8ToString(ret)}if(returnType===\"boolean\")return Boolean(ret);return ret}var func=getCFunc(ident);var cArgs=[];var stack=0;if(args){for(var i=0;i<args.length;i++){var converter=toC[argTypes[i]];if(converter){if(stack===0)stack=stackSave();cArgs[i]=converter(args[i])}else{cArgs[i]=args[i]}}}var ret=func(...cArgs);function onDone(ret){if(stack!==0)stackRestore(stack);return convertReturnValue(ret)}ret=onDone(ret);return ret};var cwrap=(ident,returnType,argTypes,opts)=>{var numericArgs=!argTypes||argTypes.every(type=>type===\"number\"||type===\"boolean\");var numericRet=returnType!==\"string\";if(numericRet&&numericArgs&&!opts){return getCFunc(ident)}return(...args)=>ccall(ident,returnType,argTypes,args,opts)};var wasmTableMirror=[];var getWasmTableEntry=funcPtr=>{var func=wasmTableMirror[funcPtr];if(!func){wasmTableMirror[funcPtr]=func=wasmTable.get(funcPtr)}return func};var updateTableMap=(offset,count)=>{if(functionsInTableMap){for(var i=offset;i<offset+count;i++){var item=getWasmTableEntry(i);if(item){functionsInTableMap.set(item,i)}}}};var functionsInTableMap;var getFunctionAddress=func=>{if(!functionsInTableMap){functionsInTableMap=new WeakMap;updateTableMap(0,wasmTable.length)}return functionsInTableMap.get(func)||0};var freeTableIndexes=[];var getEmptyTableSlot=()=>{if(freeTableIndexes.length){return freeTableIndexes.pop()}return wasmTable[\"grow\"](1)};var setWasmTableEntry=(idx,func)=>{wasmTable.set(idx,func);wasmTableMirror[idx]=wasmTable.get(idx)};var uleb128EncodeWithLen=arr=>{const n=arr.length;return[n%128|128,n>>7,...arr]};var wasmTypeCodes={i:127,p:127,j:126,f:125,d:124,e:111};var generateTypePack=types=>uleb128EncodeWithLen(Array.from(types,type=>{var code=wasmTypeCodes[type];return code}));var convertJsFunctionToWasm=(func,sig)=>{var bytes=Uint8Array.of(0,97,115,109,1,0,0,0,1,...uleb128EncodeWithLen([1,96,...generateTypePack(sig.slice(1)),...generateTypePack(sig[0]===\"v\"?\"\":sig[0])]),2,7,1,1,101,1,102,0,0,7,5,1,1,102,0,0);var module=new WebAssembly.Module(bytes);var instance=new WebAssembly.Instance(module,{e:{f:func}});var wrappedFunc=instance.exports[\"f\"];return wrappedFunc};var addFunction=(func,sig)=>{var rtn=getFunctionAddress(func);if(rtn){return rtn}var ret=getEmptyTableSlot();try{setWasmTableEntry(ret,func)}catch(err){if(!(err instanceof TypeError)){throw err}var wrapped=convertJsFunctionToWasm(func,sig);setWasmTableEntry(ret,wrapped)}functionsInTableMap.set(func,ret);return ret};var removeFunction=index=>{functionsInTableMap.delete(getWasmTableEntry(index));setWasmTableEntry(index,null);freeTableIndexes.push(index)};{if(Module[\"noExitRuntime\"])noExitRuntime=Module[\"noExitRuntime\"];if(Module[\"print\"])out=Module[\"print\"];if(Module[\"printErr\"])err=Module[\"printErr\"];if(Module[\"wasmBinary\"])wasmBinary=Module[\"wasmBinary\"];if(Module[\"arguments\"])arguments_=Module[\"arguments\"];if(Module[\"thisProgram\"])thisProgram=Module[\"thisProgram\"];if(Module[\"preInit\"]){if(typeof Module[\"preInit\"]==\"function\")Module[\"preInit\"]=[Module[\"preInit\"]];while(Module[\"preInit\"].length>0){Module[\"preInit\"].shift()()}}}Module[\"ccall\"]=ccall;Module[\"cwrap\"]=cwrap;Module[\"addFunction\"]=addFunction;Module[\"removeFunction\"]=removeFunction;function expose_jit_memory(){Module.jitMemory=wasmMemory}var _emu_host_clock,_emu_clock_delay,_emu_error,_emu_init,_free,_emu_load_snapshot,_emu_release_inputs,_emu_run,_emu_status,_emu_frame,_emu_touch_contacts,_emu_touch,_emu_button,_emu_set_cpi,_emu_cycles,_emu_serial_read,_emu_audio_read,_emu_audio_rate,_emu_save_snapshot,_emu_snapshot_size,_emu_free_snapshot,_emu_snapshot_begin,_emu_snapshot_advance,_emu_snapshot_data,_emu_ticks,_emu_inputs_idle,_emu_button_state,_emu_jit_reset,_emu_jit_enable,_emu_jit_install,_emu_jit_stale,_emu_jit_retired,_emu_jit_span,_emu_jit_abi,_emu_jit_offset,_emu_jit_stat,_malloc,__emscripten_stack_restore,__emscripten_stack_alloc,_emscripten_stack_get_current,wasmMemory,wasmTable;function assignWasmExports(wasmExports){_emu_host_clock=Module[\"_emu_host_clock\"]=wasmExports[\"k\"];_emu_clock_delay=Module[\"_emu_clock_delay\"]=wasmExports[\"l\"];_emu_error=Module[\"_emu_error\"]=wasmExports[\"m\"];_emu_init=Module[\"_emu_init\"]=wasmExports[\"n\"];_free=Module[\"_free\"]=wasmExports[\"o\"];_emu_load_snapshot=Module[\"_emu_load_snapshot\"]=wasmExports[\"p\"];_emu_release_inputs=Module[\"_emu_release_inputs\"]=wasmExports[\"q\"];_emu_run=Module[\"_emu_run\"]=wasmExports[\"r\"];_emu_status=Module[\"_emu_status\"]=wasmExports[\"s\"];_emu_frame=Module[\"_emu_frame\"]=wasmExports[\"t\"];_emu_touch_contacts=Module[\"_emu_touch_contacts\"]=wasmExports[\"u\"];_emu_touch=Module[\"_emu_touch\"]=wasmExports[\"v\"];_emu_button=Module[\"_emu_button\"]=wasmExports[\"w\"];_emu_set_cpi=Module[\"_emu_set_cpi\"]=wasmExports[\"x\"];_emu_cycles=Module[\"_emu_cycles\"]=wasmExports[\"y\"];_emu_serial_read=Module[\"_emu_serial_read\"]=wasmExports[\"z\"];_emu_audio_read=Module[\"_emu_audio_read\"]=wasmExports[\"A\"];_emu_audio_rate=Module[\"_emu_audio_rate\"]=wasmExports[\"B\"];_emu_save_snapshot=Module[\"_emu_save_snapshot\"]=wasmExports[\"C\"];_emu_snapshot_size=Module[\"_emu_snapshot_size\"]=wasmExports[\"D\"];_emu_free_snapshot=Module[\"_emu_free_snapshot\"]=wasmExports[\"E\"];_emu_snapshot_begin=Module[\"_emu_snapshot_begin\"]=wasmExports[\"F\"];_emu_snapshot_advance=Module[\"_emu_snapshot_advance\"]=wasmExports[\"G\"];_emu_snapshot_data=Module[\"_emu_snapshot_data\"]=wasmExports[\"H\"];_emu_ticks=Module[\"_emu_ticks\"]=wasmExports[\"I\"];_emu_inputs_idle=Module[\"_emu_inputs_idle\"]=wasmExports[\"J\"];_emu_button_state=Module[\"_emu_button_state\"]=wasmExports[\"K\"];_emu_jit_reset=Module[\"_emu_jit_reset\"]=wasmExports[\"M\"];_emu_jit_enable=Module[\"_emu_jit_enable\"]=wasmExports[\"N\"];_emu_jit_install=Module[\"_emu_jit_install\"]=wasmExports[\"O\"];_emu_jit_stale=Module[\"_emu_jit_stale\"]=wasmExports[\"P\"];_emu_jit_retired=Module[\"_emu_jit_retired\"]=wasmExports[\"Q\"];_emu_jit_span=Module[\"_emu_jit_span\"]=wasmExports[\"R\"];_emu_jit_abi=Module[\"_emu_jit_abi\"]=wasmExports[\"S\"];_emu_jit_offset=Module[\"_emu_jit_offset\"]=wasmExports[\"T\"];_emu_jit_stat=Module[\"_emu_jit_stat\"]=wasmExports[\"U\"];_malloc=Module[\"_malloc\"]=wasmExports[\"V\"];__emscripten_stack_restore=wasmExports[\"W\"];__emscripten_stack_alloc=wasmExports[\"X\"];_emscripten_stack_get_current=wasmExports[\"Y\"];wasmMemory=wasmExports[\"i\"];wasmTable=wasmExports[\"L\"]}var wasmImports={a:_emscripten_get_now,c:_emscripten_resize_heap,e:_environ_get,f:_environ_sizes_get,h:expose_jit_memory,g:_fd_close,d:_fd_seek,b:_fd_write};function run(){preRun();function doRun(){Module[\"calledRun\"]=true;if(ABORT)return;initRuntime();readyPromiseResolve?.(Module);Module[\"onRuntimeInitialized\"]?.();postRun()}if(Module[\"setStatus\"]){Module[\"setStatus\"](\"Running...\");setTimeout(()=>{setTimeout(()=>Module[\"setStatus\"](\"\"),1);doRun()},1)}else{doRun()}}var wasmExports;wasmExports=await (createWasm());run();if(runtimeInitialized){moduleRtn=Module}else{moduleRtn=new Promise((resolve,reject)=>{readyPromiseResolve=resolve;readyPromiseReject=reject})}\n;return moduleRtn}})();if(typeof exports===\"object\"&&typeof module===\"object\"){module.exports=createEmu;module.exports.default=createEmu}else if(typeof define===\"function\"&&define[\"amd\"])define([],()=>createEmu);\n\n/* Optional guarded seed: guest startup never waits for this accelerator. */\n// HTTP origins use the interpreter when native hash verification is unavailable.\nconst seedEnabled = Boolean(globalThis.crypto?.subtle) && new URL(location.href).searchParams.get('jit') !== '0';\nconst SEED_MAX_BYTES = 32 * 1024 * 1024;\nconst SEED_MAX_REGIONS = 512;\nconst SEED_PREPARE_TIMEOUT_MS = 8000;\nconst seedAbort = new AbortController();\nconst seedResponses = new Set();\nfunction checkSeedActive() {\n  if (seedAbort.signal.aborted) throw Error('Optional seed preparation aborted');\n}\nfunction cancelSeedResponse(response) {\n  if (!response) return;\n  seedResponses.delete(response);\n  // A tee branch's cancel promise can wait for the other branch. Never await\n  // it here; abort plus cancellation of every owned branch bounds cleanup.\n  try { response.body?.cancel()?.catch(() => {}); } catch (_) {}\n}\nasync function fetchSeed(path, limit) {\n  const response = await fetch(path, {signal: seedAbort.signal});\n  seedResponses.add(response);\n  try {\n    checkSeedActive();\n    if (!response.ok) throw Error('Seed download: ' + path);\n    if (Number(response.headers?.get('Content-Length')) > limit) throw Error('Seed byte cap');\n    return response;\n  } catch (error) { cancelSeedResponse(response); throw error; }\n}\nasync function readSeedResponse(response, limit) {\n  checkSeedActive();\n  if (!response.body?.getReader) {\n    const bytes = await response.arrayBuffer();\n    checkSeedActive();\n    if (bytes.byteLength > limit) throw Error('Seed byte cap');\n    seedResponses.delete(response);\n    return bytes;\n  }\n  const reader = response.body.getReader(), chunks = [];\n  let length = 0, complete = false;\n  try {\n    for (;;) {\n      const {done, value} = await reader.read();\n      checkSeedActive();\n      if (done) break;\n      length += value.byteLength;\n      if (length > limit) throw Error('Seed byte cap');\n      chunks.push(value);\n    }\n    const bytes = new Uint8Array(length);\n    let offset = 0;\n    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }\n    complete = true;\n    return bytes.buffer;\n  } finally {\n    if (!complete) { try { reader.cancel().catch(() => {}); } catch (_) {} }\n    reader.releaseLock();\n    seedResponses.delete(response);\n  }\n}\nasync function readSeed(path, limit) {\n  return readSeedResponse(await fetchSeed(path, limit), limit);\n}\nasync function readSeedModule() {\n  const response = await fetchSeed('jit/seed.wasm', SEED_MAX_BYTES);\n  const mime = response.headers?.get('Content-Type')?.split(';')[0].trim().toLowerCase();\n  if (typeof WebAssembly.compileStreaming === 'function' &&\n      typeof response.clone === 'function' && mime === 'application/wasm') {\n    let verificationResponse;\n    try { verificationResponse = response.clone(); } catch (_) {}\n    if (verificationResponse) {\n      seedResponses.add(verificationResponse);\n      const binary = await readSeedResponse(verificationResponse, SEED_MAX_BYTES);\n      // Keep the actual fetched Response and its URL/cache metadata. A new\n      // Response(binary) would not retain Blink's native-code-cache handler.\n      return {binary, response};\n    }\n  }\n  return {binary: await readSeedResponse(response, SEED_MAX_BYTES), response: null};\n}\nasync function compileVerifiedSeed(binary, response) {\n  checkSeedActive();\n  if (response) {\n    try {\n      const module = await WebAssembly.compileStreaming(response);\n      checkSeedActive();\n      return module;\n    } catch (error) {\n      checkSeedActive();\n      // Unsupported streaming/response MIME can still use the verified bytes.\n      // A real compilation error is preserved rather than doing the work twice.\n      if (!(error instanceof TypeError)) throw error;\n    } finally { cancelSeedResponse(response); }\n  }\n  checkSeedActive();\n  const module = await WebAssembly.compile(binary);\n  checkSeedActive();\n  return module;\n}\nasync function prepareSeed() {\n  let timer;\n  try {\n    return await Promise.race([\n      (async () => {\n        const [{binary, response}, definitions, abiBytes] = await Promise.all([\n          readSeedModule(), readSeed('jit/regions.json', 512 * 1024), readSeed('jit/abi.json', 16384)\n        ]);\n        const abi = JSON.parse(new TextDecoder().decode(abiBytes));\n        const hash = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),\n          b => b.toString(16).padStart(2, '0')).join('');\n        if (await hash(binary) !== abi.moduleSha256 || await hash(definitions) !== abi.regionsSha256)\n          throw Error('Seed asset identity mismatch');\n        const defs = JSON.parse(new TextDecoder().decode(definitions));\n        checkSeedActive();\n        return [{module: await compileVerifiedSeed(binary, response), bytes: binary.byteLength}, defs, abi];\n      })(),\n      new Promise((_, reject) => { timer = setTimeout(() => {\n        seedAbort.abort();\n        for (const response of seedResponses) cancelSeedResponse(response);\n        reject(Error('Optional seed preparation timed out'));\n      }, SEED_PREPARE_TIMEOUT_MS); })\n    ]);\n  } catch (error) {\n    seedAbort.abort();\n    for (const response of seedResponses) cancelSeedResponse(response);\n    return {error};\n  } finally { clearTimeout(timer); }\n}\nconst seedPromise = seedEnabled ? prepareSeed() : null;\nclass SeedJIT {\n  constructor(module) {\n    this.module = module; this.enabled = false; this.supported = false;\n    this.generation = 0; this.functions = new Set(); this.bytes = 0;\n    this.retired = this.mask = 0; this.ready = Promise.resolve();\n    const required = ['_emu_jit_enable', '_emu_jit_reset',\n      '_emu_jit_abi', '_emu_jit_offset', '_emu_jit_install', '_emu_jit_retired',\n      '_emu_jit_stat', '_emu_jit_stale', '_emu_jit_span', '_malloc', '_free', 'addFunction', 'removeFunction'];\n    this.supported = required.every(name => typeof module[name] === 'function');\n    if (!this.supported || !seedEnabled) return;\n    try {\n      module._emu_jit_enable(0);\n      if (!module.jitMemory?.buffer) throw Error('Seed shared memory is unavailable');\n      this.retired = module._malloc(4096 * 4);\n      if (!this.retired) throw Error('Seed retirement buffer allocation failed');\n      this.mask = module._malloc(64);\n      if (!this.mask) throw Error('Seed mask allocation failed');\n      this.enabled = true; this.ready = this.reset();\n    } catch (error) { this.disable(error); }\n  }\n  reset() {\n    const generation = ++this.generation, m = this.module;\n    if (this.supported) { m._emu_jit_enable(0); m._emu_jit_reset(); }\n    for (const fn of this.functions) m.removeFunction(fn);\n    this.functions.clear(); this.bytes = 0;\n    return this.enabled ? this.install(generation) : Promise.resolve();\n  }\n  disable(error) {\n    this.error = String(error.stack || error); this.enabled = false;\n    this.reset();\n    if (this.retired) this.module._free(this.retired);\n    if (this.mask) this.module._free(this.mask);\n    this.retired = this.mask = 0;\n    console.error('Seed disabled:', this.error);\n  }\n  async install(generation) {\n    try {\n      const seed = await seedPromise;\n      if (generation !== this.generation) return;\n      if (seed.error) throw seed.error;\n      const [{module, bytes}, defs, abi] = seed;\n      if (abi.revision !== this.module._emu_jit_abi() || !Array.isArray(abi.offsets) ||\n          abi.offsets.length !== 16 || abi.offsets.some((offset, i) => offset !== this.module._emu_jit_offset(i)))\n        throw Error('Seed runtime ABI mismatch');\n      if (!Array.isArray(defs) || defs.length > SEED_MAX_REGIONS) throw Error('Seed function cap');\n      const uint32 = value => Number.isInteger(value) && value >= 0 && value <= 0xffffffff;\n      const keys = new Set(), indices = new Set();\n      for (const r of defs) {\n        if (!r || !uint32(r.pc) || (r.pc & 1023) || !uint32(r.index) || typeof r.thumb !== 'boolean' ||\n            !Array.isArray(r.masks) || r.masks.length !== 16 || !r.masks.every(uint32))\n          throw Error('Invalid seed region');\n        const key = `${r.pc}/${r.thumb}`;\n        if (keys.has(key) || indices.has(r.index)) throw Error('Duplicate seed region or export');\n        keys.add(key); indices.add(r.index);\n      }\n      const instance = await WebAssembly.instantiate(module, {env: {\n        memory: this.module.jitMemory, stale: this.module._emu_jit_stale, span: this.module._emu_jit_span\n      }});\n      if (generation !== this.generation) return;\n      for (const r of defs) {\n        const generated = instance.exports['b' + r.index];\n        if (typeof generated !== 'function') throw Error('Missing seed function export');\n        const fn = this.module.addFunction(generated, 'iii');\n        this.functions.add(fn); // Own the slot even when native admission throws.\n        new Uint32Array(this.module.jitMemory.buffer, this.mask, 16).set(r.masks);\n        if (!this.module._emu_jit_install(r.pc, r.thumb ? 1 : 0, fn, this.mask))\n          throw Error('Seed table admission');\n      }\n      this.bytes = bytes;\n      this.module._emu_jit_enable(1);\n    } catch (error) { if (generation === this.generation) this.disable(error); }\n  }\n  pump() {\n    if (!this.enabled) return;\n    const n = this.module._emu_jit_retired(this.retired);\n    for (const fn of new Uint32Array(this.module.jitMemory.buffer, this.retired, n))\n      if (this.functions.delete(fn)) this.module.removeFunction(fn);\n    if (!this.functions.size) this.bytes = 0;\n  }\n  stats() {\n    return {enabled: this.enabled, error: this.error, generation: this.generation,\n      regions: this.functions.size, bytes: this.bytes,\n      retired: this.supported ? this.module._emu_jit_stat(0) : 0,\n      calls: this.supported ? this.module._emu_jit_stat(1) : 0};\n  }\n}\n\n// Web Crypto is unavailable on HTTP origins. Still verify firmware before use.\nasync function sha256(buffer) {\n  if (globalThis.crypto?.subtle) {\n    return new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));\n  }\n  const bytes = new Uint8Array(buffer);\n  const padded = new Uint8Array(Math.ceil((bytes.length + 9) / 64) * 64);\n  padded.set(bytes); padded[bytes.length] = 0x80;\n  const view = new DataView(padded.buffer);\n  view.setUint32(padded.length - 8, Math.floor(bytes.length / 0x20000000));\n  view.setUint32(padded.length - 4, (bytes.length * 8) >>> 0);\n  const state = new Uint32Array([\n    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,\n    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19\n  ]);\n  const words = new Uint32Array(64);\n  const rotate = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let offset = 0; offset < padded.length; offset += 64) {\n    for (let i = 0; i < 16; i++) words[i] = view.getUint32(offset + i * 4);\n    for (let i = 16; i < 64; i++) {\n      const x = words[i - 15], y = words[i - 2];\n      words[i] = words[i - 16] + (rotate(x, 7) ^ rotate(x, 18) ^ (x >>> 3)) +\n        words[i - 7] + (rotate(y, 17) ^ rotate(y, 19) ^ (y >>> 10));\n    }\n    let [a, b, c, d, e, f, g, h] = state;\n    for (let i = 0; i < 64; i++) {\n      const first = (h + (rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)) +\n        ((e & f) ^ (~e & g)) + K[i] + words[i]) >>> 0;\n      const second = ((rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)) +\n        ((a & b) ^ (a & c) ^ (b & c))) >>> 0;\n      h = g; g = f; f = e; e = (d + first) >>> 0;\n      d = c; c = b; b = a; a = (first + second) >>> 0;\n    }\n    [a, b, c, d, e, f, g, h].forEach((value, i) => { state[i] += value; });\n  }\n  const result = new Uint8Array(32), output = new DataView(result.buffer);\n  state.forEach((value, i) => output.setUint32(i * 4, value));\n  return result;\n}\n\nconst K = new Uint32Array([\n  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2\n]);\n\n// Verify immutable firmware before caching or decoding it. A bad cached entry\n// gets one network retry; storage denial never prevents loading the phone.\nconst CACHE = 'iphone-1-assets-1a543a-v1';\nconst FIRMWARE_ORIGINS = new Set(['https://raw.githubusercontent.com']);\nconst hex = bytes => [...new Uint8Array(bytes)].map(n => n.toString(16).padStart(2,'0')).join('');\nasync function assetBytes(names, report = () => {}, hashes = {}) {\n  const parts = Array.isArray(names) ? names : [names];\n  if (!parts.length || parts.some(x => typeof x !== 'string')) throw new Error('Invalid firmware manifest');\n  let cache;\n  try { cache = await caches.open(CACHE); } catch {}\n  const chunks = [];\n  let received = 0;\n  for (const name of parts) {\n    const url = new URL(name, location.href);\n    if (url.origin !== location.origin && !FIRMWARE_ORIGINS.has(url.origin))\n      throw new Error('Firmware must come from an approved host');\n    let cached;\n    try { cached = await cache?.match(url.href); } catch {}\n    const file = url.pathname.split('/').pop();\n    const sources = [url.href, ...(url.hostname === 'raw.githubusercontent.com' ? [PROXY + url.href] : [])];\n    let done = false, last;\n    for (const source of [...(cached ? [null] : []), ...sources]) {\n      const fromCache = source === null;\n      try {\n        const response = fromCache ? cached : await get(source);\n        const reader = response.body.getReader(), pieces = [];\n        let partLength = 0;\n        for (;;) {\n          const {done, value} = await reader.read();\n          if (done) break;\n          pieces.push(value); partLength += value.byteLength;\n          note(file, {loaded:partLength, state:fromCache ? 'cached' : 'loading'});\n          report(received + partLength);\n        }\n        const buffer = await new Blob(pieces).arrayBuffer();\n        if (hashes[name] && hex(await sha256(buffer)) !== hashes[name]) throw new Error(`${file}: integrity check failed`);\n        if (!fromCache && cache) { try { await cache.put(url.href, new Response(buffer)); } catch {} }\n        note(file, {loaded:partLength, state:fromCache ? 'cached' : 'done'});\n        chunks.push(buffer); received += partLength; done = true; break;\n      } catch (error) {\n        last = error;\n        if (fromCache) { try { await cache.delete(url.href); } catch {} }\n      }\n    }\n    if (!done) throw last;\n  }\n  const blob = new Blob(chunks);\n  if (/\\.gz(?:\\.part\\d+)?$/.test(parts[0])) {\n    return new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());\n  }\n  return new Uint8Array(await blob.arrayBuffer());\n}\n\n/* The worker owns all guest state. Presentation never drives the guest clock. */\nlet jit;\nlet module, api, paused = true, started = false, scheduled = false;\nlet framePointer, widthPointer, heightPointer, serialPointer, contactsPointer, audioPointer;\nconst AUDIO_FRAMES = 4096;\nlet frameBuffer = new ArrayBuffer(320 * 480 * 4);\nlet lastPixels = new Uint32Array(320 * 480);\nconst darkPixels = new Uint32Array(320 * 480).fill(0xff000000);\nlet lastFrame = 0, lastStats = 0, lastTicks = 0, steps = 0, uniqueFrames = 0;\nlet frameSequence = 0;\nlet capturing = false, resolveCaptureTurn;\nconst captureTurns = new MessageChannel();\ncaptureTurns.port1.onmessage = () => { const resolve = resolveCaptureTurn; resolveCaptureTurn = null; resolve(); };\nconst yieldCapture = () => new Promise(resolve => { resolveCaptureTurn = resolve; captureTurns.port2.postMessage(0); });\nconst send = (type, values = {}, transfers = []) => postMessage({type, ...values}, transfers);\nconst error = () => module.ccall('emu_error', 'string', [], []);\n// A message turn yields to input without setTimeout's nested-timer clamp,\n// which otherwise idles this worker for ~4ms after every short CPU slice.\nconst clock = new MessageChannel();\nlet pacingTimer = 0, scheduleGeneration = 0;\nclock.port1.onmessage = ({data}) => {\n  if (data !== scheduleGeneration) return;\n  scheduled = false; tick();\n};\nfunction invalidateSchedule() {\n  clearTimeout(pacingTimer); pacingTimer = 0;\n  scheduleGeneration++; scheduled = false;\n}\nfunction schedule() {\n  if (scheduled || paused) return;\n  scheduled = true;\n  const generation = ++scheduleGeneration;\n  const delay = api?.clockDelay() || 0;\n  if (delay > 0) pacingTimer = setTimeout(() => {\n    if (generation !== scheduleGeneration) return;\n    scheduled = false; pacingTimer = 0; tick();\n  }, Math.ceil(delay));\n  else clock.port2.postMessage(generation);\n}\nfunction check(result) { if (result < 0) throw new Error(error() || `Emulator error ${result}`); return result; }\nfunction alloc(data) {\n  const ptr = module._malloc(data.byteLength);\n  if (!ptr) throw new Error('Not enough memory for this phone');\n  module.HEAPU8.set(data, ptr);\n  return ptr;\n}\nfunction present(force = false) {\n  if (!frameBuffer) return;\n  const result = check(api.frame(framePointer, widthPointer, heightPointer));\n  // A disabled LCD must show black, rather than leaving the last lit frame\n  // visible indefinitely when the guest puts the phone to sleep.\n  const pixels = result ? module.HEAPU32.subarray(framePointer >>> 2, (framePointer >>> 2) + lastPixels.length) : darkPixels;\n  let changed = force;\n  if (!changed) for (let i = 0; i < pixels.length; i++) {\n    if (pixels[i] !== lastPixels[i]) { changed = true; break; }\n  }\n  if (!changed) return;\n  lastPixels.set(pixels);\n  new Uint32Array(frameBuffer).set(pixels);\n  uniqueFrames++;\n  const buffer = frameBuffer;\n  frameBuffer = null;\n  send('frame', {buffer, sequence:++frameSequence}, [buffer]);\n}\n// Guest PCM leaves in guest-time order; the page schedules it on WebAudio.\nfunction drainAudio(deliver = true) {\n  for (;;) {\n    const frames = api.audio(audioPointer, AUDIO_FRAMES);\n    if (!frames) return;\n    if (!deliver) continue;\n    const pcm = module.HEAPU8.slice(audioPointer, audioPointer + frames * 4).buffer;\n    send('audio', {rate:api.audioRate(), buffer:pcm}, [pcm]);\n  }\n}\nfunction tick() {\n  if (paused) return;\n  try {\n    if (api.clockDelay() > 0) { schedule(); return; }\n    const began = performance.now();\n    do {\n      const ran = api.run(50000);\n      steps += ran;\n      if (!ran) throw new Error(`Guest stopped (status ${api.status()}). Export a save or restart.`);\n      if (api.clockDelay() > 0) break;\n    } while (performance.now() - began < 6);\n    jit?.pump();\n    drainAudio();\n    const now = performance.now();\n    if (now - lastFrame >= 1000 / 60) { present(); lastFrame = now; }\n    if (now - lastStats >= 1000) {\n      const elapsed = (now - lastStats) / 1000;\n      const ticks = api.ticks();\n      const n = api.serial(serialPointer, 8192);\n      send('metrics', {mips:steps / elapsed / 1e6, fps:uniqueFrames / elapsed,\n        guestRate:(ticks - lastTicks) / 6000000 / elapsed, cycles:api.cycles(),\n        memory:module.HEAPU8.byteLength, jit:jit?.stats(),\n        serial:n ? new TextDecoder().decode(module.HEAPU8.subarray(serialPointer, serialPointer + n)) : ''});\n      steps = uniqueFrames = 0;\n      lastTicks = ticks;\n      lastStats = now;\n    }\n    schedule();\n  } catch (e) { paused = true; send('fatal', {message:e.message}); }\n}\nfunction setPaused(value) {\n  invalidateSchedule();\n  paused = value;\n  check(api.hostClock(paused ? 0 : 1));\n  lastStats = performance.now(); lastTicks = api.ticks(); steps = uniqueFrames = 0;\n  schedule();\n}\n// Enter SpringBoard's own lock screen through the physical Sleep/Home buttons.\n// Run before exposing input or frames, so restored apps do not flash on opening.\nasync function openLocked() {\n  send('loading', {message:'Waking your iPhone\u2026'});\n  check(api.hostClock(1));\n  const advanceUntil = async predicate => {\n    const deadline = performance.now() + 20000;\n    while (!predicate()) {\n      if (performance.now() > deadline) throw new Error('Your iPhone could not wake. Please retry.');\n      const began = performance.now();\n      if (!api.clockDelay()) {\n        do {\n          if (!api.run(50000)) throw new Error('Your iPhone stopped while waking. Please retry.');\n        } while (performance.now() - began < 6 && !api.clockDelay());\n        jit?.pump();\n      }\n      await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.ceil(api.clockDelay()))));\n    }\n  };\n  const waitTicks = async ticks => {\n    const target = api.ticks() + ticks;\n    await advanceUntil(() => api.ticks() >= target);\n  };\n  const press = async which => {\n    check(api.button(which, 1));\n    try { await waitTicks(1080000); } // 180 ms of the device's 6 MHz clock.\n    finally { check(api.button(which, 0)); }\n  };\n  const lit = () => check(api.frame(framePointer, widthPointer, heightPointer)) !== 0;\n  if (lit()) {\n    await press(0);\n    await advanceUntil(() => !lit());\n  }\n  await waitTicks(1200000);\n  await press(1); // Home wakes a sleeping phone without toggling Sleep again.\n  await advanceUntil(lit);\n  await waitTicks(2400000);\n}\nasync function start(message) {\n  if (started) throw new Error('Worker already initialized');\n  started = true;\n  const response = await fetch('manifest.json', {cache:'no-cache'});\n  if (!response.ok) throw new Error(`Could not load phone manifest (${response.status})`);\n  const manifest = await response.json();\n  const downloads = [manifest.kernel, manifest.devicetree,\n    ...(!message.checkpoint ? [manifest.snapshot || manifest.rootfs] : [])].flat();\n  const sizes = downloads.map(path => manifest.assetBytes?.[path]);\n  const total = sizes.every(size => Number.isFinite(size) && size > 0)\n    ? sizes.reduce((sum, size) => sum + size, 0) : null;\n  for (const path of downloads) note(path.split('/').pop(), {loaded:0, size:manifest.assetBytes[path]});\n  let downloaded = 0, reported = 0;\n  const load = async (paths, label) => {\n    let partReceived = 0;\n    const bytes = await assetBytes(paths, received => {\n      partReceived = received;\n      // A corrupt cache retry must not send progress backwards or count twice.\n      reported = Math.max(reported, downloaded + received);\n      send('loading', {message:`Downloading ${label} \u00b7 ${(reported / 1048576).toFixed(1)} MB`,\n        received:reported, total});\n    }, manifest.assetSha256 || {});\n    downloaded += partReceived;\n    return bytes;\n  };\n  const kernel = await load(manifest.kernel, 'iPhone OS');\n  const tree = await load(manifest.devicetree, 'hardware profile');\n  let snapshot = message.checkpoint ? new Uint8Array(message.checkpoint) : null;\n  let rootfs = null;\n  if (!snapshot && manifest.snapshot) snapshot = await load(manifest.snapshot, 'your iPhone');\n  if (!snapshot) rootfs = await load(manifest.rootfs, 'disk');\n  send('loading', {message:'Waking your iPhone\u2026'});\n  module = await createEmu({wasmBinary:await (await asset('dist/emu.wasm','application/wasm')).arrayBuffer(),\n    printErr:text => send('log', {message:text})});\n  const k = alloc(kernel), d = alloc(tree), r = rootfs ? alloc(rootfs) : 0;\n  try {\n    check(module.ccall('emu_init', 'number', Array(7).fill('number'),\n      [k, kernel.length, d, tree.length, r, rootfs?.length || 0, 256]));\n  } finally { module._free(k); module._free(d); if (r) module._free(r); }\n  if (snapshot) {\n    const s = alloc(snapshot);\n    try { check(module.ccall('emu_load_snapshot', 'number', ['number','number'], [s, snapshot.length])); }\n    finally { module._free(s); }\n  }\n  check(module.ccall('emu_set_cpi', 'number', ['number'], [message.cpi || 1]));\n  // Optional code preparation runs alongside the genuine guest startup.\n  jit = new SeedJIT(module);\n  api = Object.fromEntries([\n    ['hostClock','emu_host_clock',['number']], ['clockDelay','emu_clock_delay',[]],\n    ['run','emu_run',['number']], ['status','emu_status',[]],\n    ['frame','emu_frame',['number','number','number']], ['ticks','emu_ticks',[]],\n    ['cycles','emu_cycles',[]], ['serial','emu_serial_read',['number','number']],\n    ['audio','emu_audio_read',['number','number']], ['audioRate','emu_audio_rate',[]],\n    ['contacts','emu_touch_contacts',['number','number']], ['button','emu_button',['number','number']],\n    ['release','emu_release_inputs',[]], ['idle','emu_inputs_idle',[]],\n    ['buttonState','emu_button_state',['number']], ['save','emu_save_snapshot',[]],\n    ['beginCapture','emu_snapshot_begin',[]], ['advanceCapture','emu_snapshot_advance',['number']],\n    ['captureData','emu_snapshot_data',[]],\n    ['size','emu_snapshot_size',[]], ['freeSave','emu_free_snapshot',[]]\n  ].map(([key,name,args]) => [key, module.cwrap(name, 'number', args)]));\n  framePointer = module._malloc(320 * 480 * 4);\n  widthPointer = module._malloc(4); heightPointer = module._malloc(4);\n  serialPointer = module._malloc(8192); contactsPointer = module._malloc(5 * 6 * 4);\n  audioPointer = module._malloc(AUDIO_FRAMES * 4);\n  if (![framePointer,widthPointer,heightPointer,serialPointer,contactsPointer,audioPointer].every(Boolean))\n    throw new Error('Not enough memory for display buffers');\n  check(api.release());\n  if (snapshot) await openLocked();\n  drainAudio(false); // The wake sequence's own clicks happen before the page is shown.\n  present(true);\n  send('ready', {id:message.id, restored:Boolean(message.checkpoint), silent:Boolean(api.buttonState(4))});\n  setPaused(false);\n}\nonmessage = async ({data:message}) => {\n  if (message.type === 'recycle') { frameBuffer = message.buffer; return; }\n  try {\n    if (message.type === 'start') { await start(message); return; }\n    if (!api) throw new Error('iPhone is still starting');\n    let result;\n    switch (message.type) {\n      case 'contacts': {\n        const records = message.contacts;\n        if (!Array.isArray(records) || records.length > 5) throw new Error('Invalid contacts');\n        const packed = new Uint32Array(records.flatMap(c => [c.id,c.x,c.y,c.pressure || 255,8,8]));\n        module.HEAPU32.set(packed, contactsPointer >>> 2);\n        check(api.contacts(contactsPointer, records.length));\n        break;\n      }\n      case 'button': check(api.button(message.which, Number(message.pressed))); break;\n      case 'release': check(api.release()); break;\n      case 'pause': check(api.release()); setPaused(Boolean(message.value)); present(true); break;\n      case 'idle': send('reply', {id:message.id, idle:Boolean(api.idle())}); return;\n      case 'restore': {\n        jit?.reset();\n        const data = new Uint8Array(message.buffer), ptr = alloc(data);\n        try { check(module.ccall('emu_load_snapshot','number',['number','number'],[ptr,data.length])); }\n        finally { module._free(ptr); }\n        invalidateSchedule();\n        check(api.hostClock(paused ? 0 : 1));\n        schedule();\n        check(api.release()); present(true);\n        lastTicks = api.ticks(); lastStats = performance.now(); steps = uniqueFrames = 0;\n        send('reply', {id:message.id, silent:Boolean(api.buttonState(4))});\n        return;\n      }\n      case 'snapshot': {\n        if (capturing) throw new Error('A checkpoint is already being captured');\n        capturing = true;\n        const began = performance.now();\n        let buffer, captureMs, maxChunkMs = 0;\n        try {\n          check(api.beginCapture());\n          invalidateSchedule();\n          // Ordinary foreground capture retains its elapsed-time anchor.\n          // Pause/hidden/restore still explicitly reset the host clock.\n          schedule();\n          captureMs = performance.now() - began;\n          // The machine's complete state is already frozen in owned memory.\n          // Finalize the unchanged v39 checksum and transfer copy in bounded\n          // turns, interleaved with CPU, input, and frame work.\n          for (;;) {\n            await yieldCapture();\n            const start = performance.now();\n            const complete = check(api.advanceCapture(1048576));\n            maxChunkMs = Math.max(maxChunkMs, performance.now() - start);\n            if (complete) break;\n          }\n          const ptr = api.captureData(), length = api.size();\n          if (!ptr || !length) throw new Error('Checkpoint finalization failed');\n          const allocationStart = performance.now();\n          buffer = new ArrayBuffer(length);\n          const output = new Uint8Array(buffer);\n          maxChunkMs = Math.max(maxChunkMs, performance.now() - allocationStart);\n          for (let offset = 0; offset < length; offset += 1048576) {\n            await yieldCapture();\n            const start = performance.now(), end = Math.min(length, offset + 1048576);\n            output.set(module.HEAPU8.subarray(ptr + offset, ptr + end), offset);\n            maxChunkMs = Math.max(maxChunkMs, performance.now() - start);\n          }\n        } finally { api.freeSave(); capturing = false; }\n        send('reply', {id:message.id, buffer, captureMs, maxChunkMs, finalizeMs:performance.now() - began - captureMs}, [buffer]);\n        return;\n      }\n      default: throw new Error(`Unknown request: ${message.type}`);\n    }\n    send('reply', {id:message.id, result});\n  } catch (e) {\n    send(message.type === 'start' ? 'fatal' : 'reply', {id:message.id, error:e.message, message:e.message});\n  }\n};\n"],{type:'text/javascript'}));
+const checkpointWorkerURL=URL.createObjectURL(new Blob(["const checkpointWorkerURL='';\nconst PROFILE_VERSION = 'm68-1a543a-snapshot39';\nconst DB_NAME = 'iphone-1';\nlet database;\nconst MAX_CHECKPOINT_BYTES = 512 * 1048576;\nconst COMPRESSION_CHUNK_BYTES = 1048576;\n\nfunction request(req) {\n  return new Promise((resolve, reject) => {\n    req.onsuccess = () => resolve(req.result);\n    req.onerror = () => reject(req.error);\n  });\n}\nasync function db() {\n  if (database) return database;\n  const req = indexedDB.open(DB_NAME, 1);\n  req.onupgradeneeded = () => req.result.createObjectStore('checkpoints');\n  database = await request(req);\n  database.onversionchange = () => { database.close(); database = undefined; };\n  return database;\n}\nasync function readCheckpoint(generation = 'current') {\n  const connection = await db();\n  const result = await request(connection.transaction('checkpoints').objectStore('checkpoints').get(generation));\n  return result || null;\n}\n/** Expand only when the emulator needs bytes. Existing records without an\n * encoding field contain raw v39 snapshots and remain readable. */\nasync function checkpointBytes(record) {\n  if (!record?.data || typeof record.data.arrayBuffer !== 'function')\n    throw new Error('Saved checkpoint has no readable data');\n  const encoding = record.encoding || 'raw';\n  if (encoding === 'raw') {\n    if (record.data.size > MAX_CHECKPOINT_BYTES)\n      throw new Error('Saved checkpoint exceeds the 512 MB limit');\n    return record.data.arrayBuffer();\n  }\n  if (encoding !== 'gzip') throw new Error(`Unsupported checkpoint encoding: ${encoding}`);\n  if (typeof DecompressionStream !== 'function')\n    throw new Error('This browser cannot open compressed saves. Export the backup and use a browser with gzip support.');\n  // New compressed records include the raw size. Allocate once instead of\n  // accumulating expanded chunks and duplicating another whole guest image.\n  if (!Number.isSafeInteger(record.size) || record.size < 1 || record.size > MAX_CHECKPOINT_BYTES)\n    throw new Error('Saved checkpoint has an invalid expanded size');\n  const output = new Uint8Array(record.size);\n  const reader = record.data.stream().pipeThrough(new DecompressionStream('gzip')).getReader();\n  let length = 0;\n  try {\n    for (;;) {\n      const {done,value} = await reader.read();\n      if (done) break;\n      if (length + value.length > output.length)\n        throw new Error('Saved checkpoint expands beyond its recorded size');\n      output.set(value, length); length += value.length;\n    }\n    if (length !== output.length) throw new Error('Saved checkpoint expanded size does not match its metadata');\n  } finally { await reader.cancel().catch(() => {}); }\n  return output.buffer;\n}\n\nasync function encodeCheckpoint(buffer) {\n  if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength || buffer.byteLength > MAX_CHECKPOINT_BYTES)\n    throw new Error('Checkpoint must contain between 1 byte and 512 MB');\n  const began = performance.now();\n  if (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')\n    return {encoding:'raw', data:new Blob([buffer], {type:'application/octet-stream'}), compressionMs:0};\n  let offset = 0;\n  // Stream typed-array views directly: creating a temporary 233 MB Blob can\n  // itself hit Chrome private-mode Blob memory limits before compression.\n  const source = new ReadableStream({\n    pull(controller) {\n      if (offset === buffer.byteLength) { controller.close(); return; }\n      const length = Math.min(COMPRESSION_CHUNK_BYTES, buffer.byteLength - offset);\n      controller.enqueue(new Uint8Array(buffer, offset, length));\n      offset += length;\n    }\n  });\n  const data = await new Response(source.pipeThrough(new CompressionStream('gzip'))).blob();\n  return {encoding:'gzip', data, compressionMs:performance.now() - began};\n}\n\n// A captured snapshot belongs exclusively to the save operation. This explicit\n// path may detach it; callers needing to reuse their input use writeCheckpoint.\nconst WORKER_READY_MS = 5000;\nconst WORKER_ENCODE_MS = 120000;\nasync function encodeOwnedCheckpoint(buffer) {\n  const size = buffer.byteLength;\n  if (typeof Worker !== 'function') return encodeCheckpoint(buffer);\n  let worker;\n  try {\n    return await new Promise((resolve, reject) => {\n      let sent = false, settled = false;\n      let timer;\n      const finish = (error, result) => {\n        if (settled) return;\n        settled = true;\n        clearTimeout(timer);\n        error ? reject(error) : resolve(result);\n      };\n      worker = new Worker(checkpointWorkerURL,\n        {type:'module', name:'iPhone save compression'});\n      timer = setTimeout(() => finish(new Error('Save compression worker did not start')), WORKER_READY_MS);\n      worker.onerror = event => {\n        event.preventDefault?.();\n        finish(new Error(event.message || 'Save compression worker failed'));\n      };\n      worker.onmessageerror = () => finish(new Error('Save compression worker returned unreadable data'));\n      worker.onmessage = ({data}) => {\n        if (settled) return;\n        if (!sent && data?.type === 'ready' && data.version === 1) {\n          clearTimeout(timer);\n          timer = setTimeout(() => finish(new Error('Save compression timed out; please save again')), WORKER_ENCODE_MS);\n          sent = true;\n          try { worker.postMessage({type:'encode', buffer}, [buffer]); }\n          catch (error) { finish(error); }\n          return;\n        }\n        if (sent && data?.type === 'encoded' && data.rawSize === size) {\n          const result = data.encoded;\n          if ((result?.encoding === 'gzip' || result?.encoding === 'raw') &&\n              result.data instanceof Blob && result.data.size > 0 &&\n              result.data.size <= MAX_CHECKPOINT_BYTES + COMPRESSION_CHUNK_BYTES &&\n              (result.encoding !== 'raw' || result.data.size === size) &&\n              Number.isFinite(result.compressionMs) && result.compressionMs >= 0) {\n            finish(null, {encoding:result.encoding, data:result.data, compressionMs:result.compressionMs});\n            return;\n          }\n        }\n        finish(new Error(data?.type === 'error' && typeof data.message === 'string'\n          ? data.message : 'Save compression worker returned invalid data'));\n      };\n    });\n  } catch (error) {\n    worker?.terminate();\n    worker = undefined;\n    // Startup/transport failure can use the existing codec only while we still\n    // own the bytes. Once transferred, reject without touching earlier saves.\n    if (buffer.byteLength === size) return encodeCheckpoint(buffer);\n    throw error;\n  } finally { worker?.terminate(); }\n}\n\n/** Save without consuming the caller's ArrayBuffer. */\nasync function writeCheckpoint(buffer) {\n  return commitCheckpoint(buffer, false);\n}\n/** Save a fresh, exclusively owned capture. The input may be detached, even if\n * saving fails. Retry with a new capture; prior generations remain intact. */\nasync function writeOwnedCheckpoint(buffer) {\n  return commitCheckpoint(buffer, true);\n}\nasync function commitCheckpoint(buffer, owned) {\n  if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength || buffer.byteLength > MAX_CHECKPOINT_BYTES)\n    throw new Error('Checkpoint must contain between 1 byte and 512 MB');\n  const size = buffer.byteLength;\n  // Complete encoding before opening the atomic two-generation transaction.\n  const encoded = await (owned ? encodeOwnedCheckpoint(buffer) : encodeCheckpoint(buffer));\n  const connection = await db();\n  // Compressed payload and metadata commit together. Any failed/quota-limited\n  // transaction leaves both earlier complete generations intact.\n  return new Promise((resolve, reject) => {\n    const tx = connection.transaction('checkpoints', 'readwrite');\n    const store = tx.objectStore('checkpoints');\n    const old = store.get('current');\n    const savedAt = Date.now();\n    old.onsuccess = () => {\n      if (old.result) store.put(old.result, 'previous');\n      store.put({version:PROFILE_VERSION, savedAt, size,\n        storedSize:encoded.data.size, ...encoded}, 'current');\n    };\n    tx.oncomplete = () => resolve(savedAt);\n    tx.onabort = () => reject(tx.error || new Error('Save was interrupted'));\n    tx.onerror = () => {}; // onabort reports the terminal transaction failure.\n  });\n}\nasync function clearCheckpoints() {\n  const connection = await db();\n  return new Promise((resolve, reject) => {\n    const tx = connection.transaction('checkpoints', 'readwrite');\n    tx.objectStore('checkpoints').clear();\n    tx.oncomplete = resolve;\n    tx.onabort = () => reject(tx.error || new Error('Reset failed'));\n  });\n}\nasync function acquireProfile() {\n  if (!navigator.locks) return false;\n  return new Promise((resolve, reject) => {\n    navigator.locks.request('iphone-1-profile', {ifAvailable:true}, lock => {\n      resolve(Boolean(lock));\n      // A tab owns the profile until it closes. Other tabs can explore, but\n      // must not overwrite this tab's phone or reset its saves.\n      if (lock) return new Promise(() => {});\n    }).catch(reject);\n  });\n}\n\n\nlet used = false;\nself.onmessage = async ({data}) => {\n  if (used) return;\n  used = true;\n  try {\n    if (data?.type !== 'encode' || !(data.buffer instanceof ArrayBuffer))\n      throw new Error('Save compression worker received invalid input');\n    const rawSize = data.buffer.byteLength;\n    const encoded = await encodeCheckpoint(data.buffer);\n    self.postMessage({type:'encoded', rawSize, encoded});\n  } catch (error) {\n    self.postMessage({type:'error', message:error?.message || 'Save compression failed'});\n  }\n};\nself.postMessage({type:'ready', version:1});\n"],{type:'text/javascript'}));
+const PROFILE_VERSION = 'm68-1a543a-snapshot39';
+const DB_NAME = 'iphone-1';
+let database;
+const MAX_CHECKPOINT_BYTES = 512 * 1048576;
+const COMPRESSION_CHUNK_BYTES = 1048576;
+
+function request(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function db() {
+  if (database) return database;
+  const req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = () => req.result.createObjectStore('checkpoints');
+  database = await request(req);
+  database.onversionchange = () => { database.close(); database = undefined; };
+  return database;
+}
+async function readCheckpoint(generation = 'current') {
+  const connection = await db();
+  const result = await request(connection.transaction('checkpoints').objectStore('checkpoints').get(generation));
+  return result || null;
+}
+/** Expand only when the emulator needs bytes. Existing records without an
+ * encoding field contain raw v39 snapshots and remain readable. */
+async function checkpointBytes(record) {
+  if (!record?.data || typeof record.data.arrayBuffer !== 'function')
+    throw new Error('Saved checkpoint has no readable data');
+  const encoding = record.encoding || 'raw';
+  if (encoding === 'raw') {
+    if (record.data.size > MAX_CHECKPOINT_BYTES)
+      throw new Error('Saved checkpoint exceeds the 512 MB limit');
+    return record.data.arrayBuffer();
+  }
+  if (encoding !== 'gzip') throw new Error(`Unsupported checkpoint encoding: ${encoding}`);
+  if (typeof DecompressionStream !== 'function')
+    throw new Error('This browser cannot open compressed saves. Export the backup and use a browser with gzip support.');
+  // New compressed records include the raw size. Allocate once instead of
+  // accumulating expanded chunks and duplicating another whole guest image.
+  if (!Number.isSafeInteger(record.size) || record.size < 1 || record.size > MAX_CHECKPOINT_BYTES)
+    throw new Error('Saved checkpoint has an invalid expanded size');
+  const output = new Uint8Array(record.size);
+  const reader = record.data.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  let length = 0;
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (length + value.length > output.length)
+        throw new Error('Saved checkpoint expands beyond its recorded size');
+      output.set(value, length); length += value.length;
+    }
+    if (length !== output.length) throw new Error('Saved checkpoint expanded size does not match its metadata');
+  } finally { await reader.cancel().catch(() => {}); }
+  return output.buffer;
+}
+
+async function encodeCheckpoint(buffer) {
+  if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength || buffer.byteLength > MAX_CHECKPOINT_BYTES)
+    throw new Error('Checkpoint must contain between 1 byte and 512 MB');
+  const began = performance.now();
+  if (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function')
+    return {encoding:'raw', data:new Blob([buffer], {type:'application/octet-stream'}), compressionMs:0};
+  let offset = 0;
+  // Stream typed-array views directly: creating a temporary 233 MB Blob can
+  // itself hit Chrome private-mode Blob memory limits before compression.
+  const source = new ReadableStream({
+    pull(controller) {
+      if (offset === buffer.byteLength) { controller.close(); return; }
+      const length = Math.min(COMPRESSION_CHUNK_BYTES, buffer.byteLength - offset);
+      controller.enqueue(new Uint8Array(buffer, offset, length));
+      offset += length;
+    }
+  });
+  const data = await new Response(source.pipeThrough(new CompressionStream('gzip'))).blob();
+  return {encoding:'gzip', data, compressionMs:performance.now() - began};
+}
+
+// A captured snapshot belongs exclusively to the save operation. This explicit
+// path may detach it; callers needing to reuse their input use writeCheckpoint.
+const WORKER_READY_MS = 5000;
+const WORKER_ENCODE_MS = 120000;
+async function encodeOwnedCheckpoint(buffer) {
+  const size = buffer.byteLength;
+  if (typeof Worker !== 'function') return encodeCheckpoint(buffer);
+  let worker;
+  try {
+    return await new Promise((resolve, reject) => {
+      let sent = false, settled = false;
+      let timer;
+      const finish = (error, result) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        error ? reject(error) : resolve(result);
+      };
+      worker = new Worker(checkpointWorkerURL,
+        {type:'module', name:'iPhone save compression'});
+      timer = setTimeout(() => finish(new Error('Save compression worker did not start')), WORKER_READY_MS);
+      worker.onerror = event => {
+        event.preventDefault?.();
+        finish(new Error(event.message || 'Save compression worker failed'));
+      };
+      worker.onmessageerror = () => finish(new Error('Save compression worker returned unreadable data'));
+      worker.onmessage = ({data}) => {
+        if (settled) return;
+        if (!sent && data?.type === 'ready' && data.version === 1) {
+          clearTimeout(timer);
+          timer = setTimeout(() => finish(new Error('Save compression timed out; please save again')), WORKER_ENCODE_MS);
+          sent = true;
+          try { worker.postMessage({type:'encode', buffer}, [buffer]); }
+          catch (error) { finish(error); }
+          return;
+        }
+        if (sent && data?.type === 'encoded' && data.rawSize === size) {
+          const result = data.encoded;
+          if ((result?.encoding === 'gzip' || result?.encoding === 'raw') &&
+              result.data instanceof Blob && result.data.size > 0 &&
+              result.data.size <= MAX_CHECKPOINT_BYTES + COMPRESSION_CHUNK_BYTES &&
+              (result.encoding !== 'raw' || result.data.size === size) &&
+              Number.isFinite(result.compressionMs) && result.compressionMs >= 0) {
+            finish(null, {encoding:result.encoding, data:result.data, compressionMs:result.compressionMs});
+            return;
+          }
+        }
+        finish(new Error(data?.type === 'error' && typeof data.message === 'string'
+          ? data.message : 'Save compression worker returned invalid data'));
+      };
+    });
+  } catch (error) {
+    worker?.terminate();
+    worker = undefined;
+    // Startup/transport failure can use the existing codec only while we still
+    // own the bytes. Once transferred, reject without touching earlier saves.
+    if (buffer.byteLength === size) return encodeCheckpoint(buffer);
+    throw error;
+  } finally { worker?.terminate(); }
+}
+
+/** Save without consuming the caller's ArrayBuffer. */
+async function writeCheckpoint(buffer) {
+  return commitCheckpoint(buffer, false);
+}
+/** Save a fresh, exclusively owned capture. The input may be detached, even if
+ * saving fails. Retry with a new capture; prior generations remain intact. */
+async function writeOwnedCheckpoint(buffer) {
+  return commitCheckpoint(buffer, true);
+}
+async function commitCheckpoint(buffer, owned) {
+  if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength || buffer.byteLength > MAX_CHECKPOINT_BYTES)
+    throw new Error('Checkpoint must contain between 1 byte and 512 MB');
+  const size = buffer.byteLength;
+  // Complete encoding before opening the atomic two-generation transaction.
+  const encoded = await (owned ? encodeOwnedCheckpoint(buffer) : encodeCheckpoint(buffer));
+  const connection = await db();
+  // Compressed payload and metadata commit together. Any failed/quota-limited
+  // transaction leaves both earlier complete generations intact.
+  return new Promise((resolve, reject) => {
+    const tx = connection.transaction('checkpoints', 'readwrite');
+    const store = tx.objectStore('checkpoints');
+    const old = store.get('current');
+    const savedAt = Date.now();
+    old.onsuccess = () => {
+      if (old.result) store.put(old.result, 'previous');
+      store.put({version:PROFILE_VERSION, savedAt, size,
+        storedSize:encoded.data.size, ...encoded}, 'current');
+    };
+    tx.oncomplete = () => resolve(savedAt);
+    tx.onabort = () => reject(tx.error || new Error('Save was interrupted'));
+    tx.onerror = () => {}; // onabort reports the terminal transaction failure.
+  });
+}
+async function clearCheckpoints() {
+  const connection = await db();
+  return new Promise((resolve, reject) => {
+    const tx = connection.transaction('checkpoints', 'readwrite');
+    tx.objectStore('checkpoints').clear();
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error || new Error('Reset failed'));
+  });
+}
+async function acquireProfile() {
+  if (!navigator.locks) return false;
+  return new Promise((resolve, reject) => {
+    navigator.locks.request('iphone-1-profile', {ifAvailable:true}, lock => {
+      resolve(Boolean(lock));
+      // A tab owns the profile until it closes. Other tabs can explore, but
+      // must not overwrite this tab's phone or reset its saves.
+      if (lock) return new Promise(() => {});
+    }).catch(reject);
+  });
+}
+
+const assetRows = new Map();
+
+const $ = id => document.getElementById(id);
+const canvas = $('screen'), context = canvas.getContext('2d', {alpha:false});
+const pixels = context.createImageData(320, 480);
+const contacts = new Map(), keys = new Map(), pending = new Map();
+let worker, sequence = 0, ready = false, paused = false, profileOwned = false;
+let saving = false, liveSave = false, lastInput = 0, lastSave = 0, savedRecord = null, silent = false;
+let serial = '', metrics = {}, captureMs = null, captureChunkMs = null, finalizeMs = null, startTime = 0;
+let preparingOffline = false;
+let audio = null, audioTime = 0;
+function setProgress(percent) {
+  const progress = $('progress');
+  progress.setAttribute('aria-valuenow', String(percent));
+  progress.querySelector('span').style.transform = `scaleX(${percent / 100})`;
+  $('boot-percent').textContent = `${percent}%`;
+}
+const setStatus = message => {
+  $('status').textContent = message;
+  if (!ready && !$('boot-loader').hidden) {
+    $('boot-label').textContent = message;
+    $('progress').setAttribute('aria-valuetext', message);
+  }
+};
+const describeError = error => error?.message || error?.name || String(error || 'Unknown error');
+const queryCpi = Number.parseInt(new URLSearchParams(location.search).get('cpi'), 10);
+const cpi = Number.isInteger(queryCpi) && queryCpi >= 1 && queryCpi <= 16 ? queryCpi : 1;
+
+function call(type, fields = {}, transfer = []) {
+  if (!worker) return Promise.reject(new Error('iPhone is not running'));
+  const id = ++sequence;
+  return new Promise((resolve, reject) => {
+    pending.set(id, {resolve, reject});
+    worker.postMessage({type, id, ...fields}, transfer);
+  });
+}
+function controls() {
+  document.querySelectorAll('[data-button]').forEach(button => { button.disabled = !ready || paused; });
+  // Ordinary checkpoints own their captured bytes while the guest stays live.
+  // Import/reset still serialize controls through the separate saving guard.
+  $('pause').disabled = !ready || (saving && !liveSave);
+  $('pause').textContent = paused ? 'Resume' : 'Pause';
+  $('save').disabled = !ready || saving || !profileOwned;
+  $('export').disabled = saving || (!ready && !savedRecord);
+  $('import').disabled = !ready || saving || !profileOwned;
+  $('reset').disabled = saving || !profileOwned;
+  $('recover').disabled = saving || !profileOwned;
+  canvas.style.pointerEvents = ready && !paused ? '' : 'none';
+}
+function fail(error) {
+  track('emulator failed', {error_type:error?.name || 'Error', startup:!ready});
+  ready = false;
+  canvas.dataset.ready = 'false'; document.body.dataset.ready = 'false';
+  $('boot-loader').hidden = false;
+  $('boot-loader').dataset.state = 'error';
+  setStatus(describeError(error));
+  worker?.terminate();
+  worker = null;
+  for (const req of pending.values()) req.reject(new Error(describeError(error)));
+  pending.clear();
+  $('progress').hidden = true;
+  $('retry').hidden = false; $('retry').disabled = false;
+  $('recover').hidden = !savedRecord;
+  controls();
+}
+function showRunning() {
+  if (paused) setStatus('Paused. Your iPhone will wait here.');
+  else if (!profileOwned) setStatus('Ready · browser saving is unavailable in this tab. Export keeps a backup.');
+  else if (lastSave) setStatus(`Saved at ${new Date(lastSave).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`);
+  else setStatus('Ready. Your iPhone, just as you left it.');
+}
+function inputError(error) {
+  setStatus(`Input could not be delivered: ${error.message}`);
+  releaseInputs().catch(() => {});
+}
+function releaseInputs() {
+  contacts.clear(); keys.clear();
+  document.querySelectorAll('.pressed').forEach(button => button.classList.remove('pressed'));
+  return ready ? call('release') : Promise.resolve();
+}
+async function start(recovery = null, fresh = false) {
+  track('emulator started', {recovery:Boolean(recovery)});
+  ready = false; paused = false;
+  $('boot-loader').hidden = false;
+  $('boot-loader').dataset.state = 'loading';
+  worker?.terminate();
+  for (const req of pending.values()) req.reject(new Error('Phone restarted'));
+  pending.clear(); contacts.clear(); keys.clear();
+  canvas.dataset.ready = 'false'; document.body.dataset.ready = 'false';
+  controls(); $('progress').hidden = false; $('retry').hidden = true; $('recover').hidden = true;
+  setProgress(0);
+  resetAssets();
+  setStatus('Downloading iPhone OS…');
+  try {
+    savedRecord = fresh ? null : recovery || await readCheckpoint();
+    if (fresh) lastSave = 0;
+    if (savedRecord && savedRecord.version !== PROFILE_VERSION)
+      throw new Error('This save needs a different emulator version. Export it before resetting.');
+    lastSave = savedRecord?.savedAt || 0;
+  } catch (error) {
+    if (savedRecord) { fail(error); return; }
+    profileOwned = false;
+  }
+  
+  worker = new Worker(emuWorkerURL);
+  worker.onerror = event => fail(new Error(event.message || 'Emulator worker failed'));
+  worker.onmessage = ({data:message}) => {
+    if (message.type === 'asset') showAsset(message);
+    else if (message.type === 'audio') playAudio(message.rate, message.buffer);
+    else if (message.type === 'frame') {
+      pixels.data.set(new Uint8Array(message.buffer));
+      context.putImageData(pixels, 0, 0);
+      canvas.dataset.frame = String(message.sequence);
+      worker.postMessage({type:'recycle', buffer:message.buffer}, [message.buffer]);
+    } else if (message.type === 'loading') {
+      setStatus(message.message);
+      
+    }
+    else if (message.type === 'ready') {
+      setProgress(100);
+      ready = true; paused = false; lastInput = performance.now();
+      $('boot-loader').hidden = true;
+      canvas.dataset.ready = 'true'; document.body.dataset.ready = 'true';
+      $('progress').hidden = true;
+      silent = Boolean(message.silent);
+      document.querySelector('[data-toggle]').setAttribute('aria-pressed', String(silent));
+      controls(); showRunning();
+      track('emulator ready', {startup_ms:Math.round(performance.now() - startTime), restored:Boolean(savedRecord)});
+      window.dispatchEvent(new CustomEvent('iphone-ready', {detail:{startupMs:performance.now() - startTime}}));
+    } else if (message.type === 'reply') {
+      const req = pending.get(message.id); pending.delete(message.id);
+      if (req) message.error ? req.reject(new Error(message.error)) : req.resolve(message);
+    } else if (message.type === 'metrics') {
+      metrics = message; serial = (serial + message.serial).slice(-16000);
+      $('diagnostics').textContent = `${message.mips.toFixed(2)} M instructions/s\n` +
+        `${message.fps.toFixed(1)} changed frames/s · ${message.guestRate.toFixed(2)}× guest time\n` +
+        `Instruction ${message.cycles.toLocaleString()} · WASM heap ${(message.memory / 1048576).toFixed(0)} MiB\n` +
+        `Snapshot capture: ${captureMs?.toFixed(0) || '—'} ms\n\n${serial}`;
+    } else if (message.type === 'log') serial = (serial + message.message + '\n').slice(-16000);
+    else if (message.type === 'fatal') {
+      for (const req of pending.values()) req.reject(new Error(message.message));
+      pending.clear(); fail(new Error(message.message));
+    }
+  };
+  startTime = performance.now();
+  const checkpoint = savedRecord ? await checkpointBytes(savedRecord) : null;
+  worker.postMessage({type:'start', cpi, checkpoint}, checkpoint ? [checkpoint] : []);
+}
+
+// Browsers start audio only from a user gesture; the guest keeps running silently until then.
+function unlockAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!audio && Context) audio = new Context({latencyHint:'interactive'});
+  if (audio?.state === 'suspended') audio.resume().catch(() => {});
+}
+for (const type of ['pointerdown','keydown','touchend'])
+  document.addEventListener(type, unlockAudio, {capture:true, passive:true});
+function playAudio(rate, buffer) {
+  if (!audio || audio.state !== 'running' || paused) return;
+  const pcm = new Int16Array(buffer), frames = pcm.length >> 1;
+  if (!frames || !rate) return;
+  const out = audio.createBuffer(2, frames, rate);
+  const left = out.getChannelData(0), right = out.getChannelData(1);
+  for (let i = 0; i < frames; i++) { left[i] = pcm[2 * i] / 32768; right[i] = pcm[2 * i + 1] / 32768; }
+  // Keep a short lead; when the guest falls behind real time, restart the queue rather than drift.
+  const now = audio.currentTime;
+  if (audioTime < now + 0.01 || audioTime > now + 0.5) audioTime = now + 0.04;
+  const source = audio.createBufferSource();
+  source.buffer = out; source.connect(audio.destination); source.start(audioTime);
+  audioTime += frames / rate;
+}
+
+function point(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {x:Math.max(0, Math.min(319, Math.floor((event.clientX - rect.left) * 320 / rect.width))),
+    y:Math.max(0, Math.min(479, Math.floor((event.clientY - rect.top) * 480 / rect.height)))};
+}
+function sendContacts() {
+  lastInput = performance.now();
+  call('contacts', {contacts:[...contacts.values()]}).catch(inputError);
+}
+canvas.addEventListener('pointerdown', event => {
+  if (!ready || paused || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  const used = new Set([...contacts.values()].map(c => c.id));
+  const id = [1,2,3,4,5].find(n => !used.has(n));
+  if (!id) return;
+  contacts.set(event.pointerId, {id, ...point(event)});
+  canvas.setPointerCapture(event.pointerId); sendContacts(); event.preventDefault();
+  if (!canvas.dataset.analyticsInteracted) {
+    canvas.dataset.analyticsInteracted = 'true';
+    track('emulator interacted', {input_type:event.pointerType});
+  }
+});
+canvas.addEventListener('pointermove', event => {
+  const contact = contacts.get(event.pointerId);
+  if (!contact || !ready || paused) return;
+  Object.assign(contact, point(event)); sendContacts(); event.preventDefault();
+});
+function lift(event) {
+  if (!contacts.delete(event.pointerId)) return;
+  sendContacts(); event.preventDefault();
+}
+for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event, lift);
+function setButton(which, pressed) {
+  if (!ready || paused) return;
+  if (pressed || which === 4) track('phone control used', {control:['sleep_wake','home','volume_up','volume_down','silent'][which], ...(which === 4 ? {enabled:pressed} : {})});
+  lastInput = performance.now();
+  document.querySelector(`[data-button="${which}"]`)?.classList.toggle('pressed', pressed);
+  call('button', {which, pressed}).catch(inputError);
+}
+function toggleSilent() {
+  if (!ready || paused) return;
+  silent = !silent;
+  document.querySelector('[data-toggle]').setAttribute('aria-pressed', String(silent));
+  setButton(4, silent);
+}
+document.querySelectorAll('[data-button]').forEach(button => {
+  const which = Number(button.dataset.button);
+  if (button.hasAttribute('data-toggle')) { button.addEventListener('click', toggleSilent); return; }
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    button.setPointerCapture(event.pointerId); setButton(which, true); event.preventDefault();
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture'])
+    button.addEventListener(type, () => setButton(which, false));
+  button.addEventListener('click', event => {
+    if (event.detail === 0) { setButton(which, true); setButton(which, false); }
+  });
+});
+const keyButtons = new Map([['escape',1],['h',1],['p',0],['+',2],['=',2],['-',3],['_',3]]);
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target.closest('input,textarea,[contenteditable="true"]')) return;
+  const key = event.key.toLowerCase();
+  if (key === 'm') { toggleSilent(); event.preventDefault(); return; }
+  const which = keyButtons.get(key);
+  if (which === undefined) return;
+  keys.set(event.code, which); setButton(which, true); event.preventDefault();
+});
+document.addEventListener('keyup', event => {
+  const which = keys.get(event.code);
+  if (which === undefined) return;
+  keys.delete(event.code); setButton(which, false); event.preventDefault();
+});
+window.addEventListener('blur', () => releaseInputs().catch(() => {}));
+
+async function capture() {
+  const result = await call('snapshot');
+  captureMs = result.captureMs; captureChunkMs = result.maxChunkMs; finalizeMs = result.finalizeMs;
+  return result.buffer;
+}
+async function save(manual = false) {
+  if (!ready || saving || !profileOwned) return;
+  if (!manual && (paused || contacts.size || keys.size || performance.now() - lastInput < 2000)) return;
+  saving = true; liveSave = true; controls();
+  let phase = 'input release';
+  try {
+    if (manual) await releaseInputs();
+    const {idle} = await call('idle');
+    if (!idle) { if (manual) setStatus('Finishing your last touch. Save again in a moment.'); return; }
+    if (manual) setStatus('Saving your iPhone…');
+    phase = 'snapshot capture';
+    const buffer = await capture();
+    phase = 'browser storage write';
+    lastSave = await writeOwnedCheckpoint(buffer);
+    track('phone saved', {manual});
+    phase = 'browser storage read';
+    savedRecord = await readCheckpoint(); showRunning();
+    navigator.storage?.persist?.().catch(() => {});
+  } catch (error) {
+    track('phone save failed', {phase, manual, error_type:error?.name || 'Error'});
+    console.error(`Save failed during ${phase}`, error?.name, error?.message, error);
+    setStatus(`Save failed: ${describeError(error)}. Export a backup to keep this session.`);
+  }
+  finally { saving = false; liveSave = false; controls(); }
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$('save').addEventListener('click', () => save(true));
+$('export').addEventListener('click', async () => {
+  saving = true; controls();
+  try {
+    const blob = ready ? new Blob([await capture()]) : savedRecord.data;
+    const extension = !ready && savedRecord.encoding === 'gzip' ? '.snap.gz' : '.snap';
+    download(blob, `iphone-${new Date().toISOString().slice(0,10)}${extension}`);
+    track('backup exported');
+    setStatus('Backup downloaded. Keep it somewhere safe.');
+  } catch (error) { track('backup export failed', {error_type:error?.name || 'Error'}); setStatus(`Export failed: ${error.message}`); }
+  finally { saving = false; controls(); }
+});
+$('pause').addEventListener('click', async () => {
+  try {
+    await releaseInputs(); paused = !paused;
+    if (paused) { audio?.suspend().catch(() => {}); audioTime = 0; } else unlockAudio();
+    await call('pause', {value:paused}); controls();
+    track(paused ? 'emulator paused' : 'emulator resumed');
+    paused ? setStatus('Paused. Your iPhone will wait here.') : showRunning();
+  } catch (error) { fail(error); }
+});
+$('import').addEventListener('change', async event => {
+  const file = event.target.files[0]; event.target.value = '';
+  if (!file || !ready || !profileOwned) return;
+  saving = true; controls();
+  try {
+    if (file.size > 512 * 1048576) throw new Error('Backup exceeds the 512 MB import limit');
+    let buffer = await file.arrayBuffer();
+    if (new Uint8Array(buffer)[0] === 0x1f && new Uint8Array(buffer)[1] === 0x8b) {
+      const reader = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const chunks = []; let length = 0;
+      try { for (;;) {
+        const {done,value} = await reader.read(); if (done) break;
+        length += value.length;
+        if (length > 512 * 1048576) throw new Error('Expanded backup exceeds the 512 MB import limit');
+        chunks.push(value);
+      } } finally { await reader.cancel(); }
+      buffer = await new Blob(chunks).arrayBuffer();
+    }
+    await releaseInputs();
+    await writeOwnedCheckpoint(await capture());
+    const restored = await call('restore', {buffer}, [buffer]);
+    silent = Boolean(restored.silent);
+    document.querySelector('[data-toggle]').setAttribute('aria-pressed', String(silent));
+    lastSave = await writeOwnedCheckpoint(await capture()); savedRecord = await readCheckpoint();
+    track('backup imported');
+    setStatus('Your backup is restored.');
+  } catch (error) { track('backup import failed', {error_type:error?.name || 'Error'}); setStatus(`Import failed: ${describeError(error)}. Your previous save is retained.`); }
+  finally { saving = false; controls(); }
+});
+$('reset').addEventListener('click', async () => {
+  if (!profileOwned || !confirm('Reset this phone and delete its browser saves? Export first to keep a backup.')) return;
+  saving = true; controls();
+  try { await clearCheckpoints(); track('phone reset'); savedRecord = null; lastSave = 0; await start(); }
+  catch (error) { fail(error); }
+  finally { saving = false; controls(); }
+});
+$('retry').addEventListener('click', () => { track('emulator retry requested'); start().catch(fail); });
+$('recover').addEventListener('click', async () => {
+  try {
+    const previous = await readCheckpoint('previous');
+    if (!previous) throw new Error('There is no earlier saved checkpoint. Export the current save before resetting.');
+    track('previous save restored');
+    await start(previous);
+  } catch (error) { fail(error); }
+});
+setInterval(() => save(false), 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!ready) return;
+  releaseInputs().catch(() => {});
+  if (document.hidden) { save(false); call('pause', {value:true}).catch(() => {}); }
+  else call('pause', {value:paused}).catch(fail);
+});
+window.iphone = {get ready() { return ready; }, get paused() { return paused; },
+  get metrics() { return {...metrics, captureMs, captureChunkMs, finalizeMs}; }, get profileOwned() { return profileOwned; },
+  get savedAt() { return lastSave; }};
+try { profileOwned = await acquireProfile(); } catch { profileOwned = false; }
+// Reboot: relaunch from the starting state without reloading the page.
+// It erases saved changes, so it takes a second click to confirm.
+let rebootArmed = 0;
+const disarmReboot = () => { clearTimeout(rebootArmed); rebootArmed = 0; $('reboot').textContent = 'Reboot'; };
+$('reboot').addEventListener('click', async () => {
+  if (saving || ($('boot-loader').dataset.state === 'loading' && !$('boot-loader').hidden)) return;
+  if (!rebootArmed) {
+    $('reboot').textContent = 'Erase and reboot?';
+    rebootArmed = setTimeout(disarmReboot, 3000);
+    return;
+  }
+  disarmReboot(); saving = true; ready = false; controls();
+  $('boot-loader').dataset.state = 'loading';
+  try {
+    if (profileOwned) { try { await clearCheckpoints(); } catch (error) { console.warn(error); } }
+    await start(null, true);
+  } catch (error) { fail(error); }
+  finally { saving = false; controls(); }
+});
+start().catch(fail);
+
+function resetAssets() {
+  assetRows.clear(); $('asset-list').textContent = ''; $('boot-total').textContent = '';
+}
+function showAsset({name, loaded, size, state}) {
+  let item = assetRows.get(name);
+  if (!item) {
+    item = {row:document.createElement('li'), loaded:0, size:0, state:''};
+    assetRows.set(name, item); $('asset-list').append(item.row);
+  }
+  item.loaded = loaded; item.size = size || item.size; item.state = state || item.state;
+  const mb = n => n < 104858 ? `${Math.ceil(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+  const short = name.replace('_1A543a', '').replace('.img.gz', '').replace('.snap.gz', '');
+  item.row.textContent = `${short}  ` + (item.state === 'done' ? `${mb(item.size)} \u2713`
+    : item.state === 'cached' ? 'cached' : item.state === 'skipped' ? 'skipped'
+    : `${mb(item.loaded)} / ${mb(item.size)}`);
+  item.row.dataset.state = item.state;
+  let got = 0, need = 0;
+  for (const i of assetRows.values()) {
+    if (i.state === 'cached') continue;
+    got += i.loaded; need += i.state === 'skipped' ? i.loaded : i.size;
+  }
+  $('boot-total').textContent = `${mb(got)} of ${mb(need)} downloaded`;
+  if (!ready && need) setProgress(Math.min(99, Math.floor(got / need * 100)));
+}
+
+</script>
+</body>
+</html>
